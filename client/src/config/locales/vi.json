@@ -1,0 +1,498 @@
+{
+    "data-grid": {
+        "noRowsLabel": "Không có dữ liệu",
+        "noResultsOverlayLabel": "Không tìm thấy kết quả",
+        "errorOverlayDefaultLabel": "Có lỗi xảy ra.",
+        "toolbarDensity": "Mật độ",
+        "toolbarDensityCompact": "Nhỏ",
+        "toolbarDensityStandard": "Tiêu chuẩn",
+        "toolbarDensityComfortable": "Rộng",
+        "footerRowSelected": "{{count}} hàng đã chọn",
+        "footerTotalRows": "Tổng số hàng:",
+        "toolbarExport": "Xuất",
+        "toolbarExportCSV": "Xuất CSV",
+        "toolbarExportPrint": "In",
+        "filterPanelTitle": "Bộ lọc",
+        "filterOperatorContains": "Chứa",
+        "filterOperatorEquals": "Bằng",
+        "footerRowsPerPage": "Số hàng mỗi trang:",
+        "footerTotalVisibleRows": "{{from}}-{{to}} trên tổng số {{count}}"
+    },
+    "common": {
+        "title": {
+            "home": "Bản đồ thiết bị",
+            "seri-viewer": "Dữ liệu thiết bị",
+            "user-viewer": "Người dùng",
+            "management": "Quản trị viên",
+            "manage-user": "Quản lý người dùng",
+            "manage-seri": "Quản lý thiết bị",
+            "manage-account": "Quản lý tài khoản",
+            "manage-backup": "Quản lý sao lưu",
+            "manage-import": "Khôi phục dữ liệu",
+            "app": "Geo Data V2",
+            "logout": "Đăng xuất",
+            "login": "Đăng nhập",
+            "signup": "Đăng ký",
+            "seri-heatmap-viewer": "Dữ liệu Heatmap"
+        },
+        "constant": {
+            "user": {
+                "active": "Kích hoạt",
+                "inactive": "Đã khóa",
+                "admin": "Quản trị viên",
+                "user": "Người dùng"
+            },
+            "request-status": {
+                "pending": "Đang chờ",
+                "approved": "Đã chấp thuận",
+                "rejected": "Đã hủy"
+            },
+            "backup-category": {
+                "seri": "Danh sách thiết bị",
+                "seri-data": "Dữ liệu thiết bị"
+            },
+            "backup-status": {
+                "pending": "Đang chờ",
+                "running": "Đang chạy",
+                "success": "Thành công",
+                "cancel": "Đã hủy",
+                "error": "Đã lỗi"
+            },
+            "backup-detail": {
+                "create": "Khởi tạo",
+                "run": "Chạy",
+                "error": "Lỗi",
+                "success": "Thành công",
+                "pending": "Sẵn sàng",
+                "cancel": "Hủy bỏ"
+            },
+            "seri-data-prop": {
+                "draDose": "draDose",
+                "draDoseRate": "draDoseRate",
+                "neutron": "neutron",
+                "actAlpha": "actAlpha",
+                "actBeta": "actBeta",
+                "actGamma": "actGamma"
+            },
+            "duration": {
+                "1m": "1 phút",
+                "5m": "5 phút",
+                "10m": "10 phút",
+                "30m": "30 phút",
+                "1h": "1 giờ",
+                "2h": "2 giờ",
+                "12h": "12 giờ",
+                "1d": "1 ngày"
+            },
+            "heatmap-operation": {
+                "sum": "Tổng",
+                "average": "Trung bình",
+                "min": "Thấp nhất",
+                "max": "Cao nhất"
+            },
+            "import-type": {
+                "seri": "Danh sách thiết bị",
+                "seri-data": "Dữ liệu thiết bị"
+            }
+        },
+        "button": {
+            "cancel": "Hủy bỏ",
+            "close": "Đóng",
+            "register": "Đăng ký",
+            "update": "Cập nhật",
+            "remove": "Xóa",
+            "ok": "Đồng ý",
+            "reset": "Đặt lại",
+            "apply": "Áp dụng",
+            "back": "Quay lại",
+            "next": "Tiếp theo",
+            "start": "Bắt đầu",
+            "stop": "Dừng lại",
+            "clear": "Xóa hết",
+            "disable-all": "Vô hiệu",
+            "active-all": "Kích hoạt"
+        },
+        "component": {
+            "seri-search": {
+                "search": "Tìm kiếm"
+            },
+            "reload-content": {
+                "title": "Tải lại trang để cập nhật dữ liệu mới!",
+                "added": "Đã thêm",
+                "updated": "Đã cập nhật",
+                "removed": "Đã xóa",
+                "approved": "Đã chấp thuận",
+                "cancel": "Đã hủy",
+                "running": "Đang chạy",
+                "error": "Đã lỗi",
+                "success": "Đã thành công",
+                "canceled": "Đã hủy",
+                "pending": "Đang chờ"
+            }
+        },
+        "filter-operator": {
+            "0": "None",
+            "1": "Hoặc",
+            "2": "Và",
+            "100": "Nhỏ hơn",
+            "101": "Nhỏ hơn hoặc bẳng",
+            "102": "Bằng",
+            "103": "Khác",
+            "104": "Lớn hơn hoặc bằng",
+            "105": "Lớn hơn",
+            "106": "Trong khoảng",
+            "107": "Không trong khoảng",
+            "200": "Là",
+            "201": "Không phải",
+            "202": "Chứa",
+            "203": "Không chứa",
+            "204": "Bắt đầu bằng",
+            "205": "Không bắt đầu bằng",
+            "206": "Kết thúc bằng",
+            "207": "Không kết thúc bằng",
+            "300": "Là",
+            "301": "Không phải",
+            "302": "Trước",
+            "303": "Trước hoặc",
+            "304": "Trong đoạn",
+            "305": "Không trong đoạn",
+            "306": "Sau hoặc",
+            "307": "Sau",
+            "400": "Là",
+            "401": "Không phải",
+            "402": "Là một trong",
+            "403": "Không là một trong"
+        },
+        "message": {
+            "app": {
+                "socket-connected": "Kết nối thành công đến máy chủ.",
+                "socket-disconnected": "Máy chủ mất kết nối, một số chức năng thời gian thực có thể không hoạt động."
+            }
+        },
+        "data": {
+            "seri-data": {
+                "seri": "Mã thiết bị",
+                "time": "Thời điểm",
+                "mode": "Chế độ",
+                "longitude": "Kinh độ",
+                "latitude": "Vĩ độ",
+                "actAlpha": "actAlpha",
+                "actBeta": "actBeta",
+                "actGamma": "actGamma",
+                "draDose": "draDose",
+                "draDoseRate": "draDoseRate",
+                "neutron": "neutron"
+            }
+        },
+        "unit": {
+            "row": "hàng"
+        }
+    },
+    "page": {
+        "manage-user": {
+            "table": {
+                "username": "Tên đăng nhập",
+                "status": "Trạng thái",
+                "online": "Đang đăng nhập",
+                "fullname": "Tên đầy đủ",
+                "role": "Vai trò",
+                "email": "Email",
+                "phone": "Điện thoại",
+                "unit": "Đơn vị",
+                "created-at": "Ngày tạo",
+                "updated-at": "Ngày cập nhật",
+                "created-by": "Người tạo",
+                "updated-by": "Người cập nhật",
+                "active": "Kích hoạt",
+                "inactive": "Đã khóa",
+                "admin": ""
+            },
+            "user-dialog": {
+                "title-register": "Tạo người dùng mới",
+                "title-update": "Cập nhật thông tin người dùng",
+                "title-read": "Thông tin người dùng",
+                "username": "Tên đăng nhập",
+                "password": "Mật khẩu",
+                "role": "Vai trò",
+                "email": "Email",
+                "phone": "Điện thoại",
+                "unit": "Đơn vị",
+                "fullname": "Tên hiển thị"
+            },
+            "series-dialog": {
+                "title": "Quyền truy cập dữ liệu thiết bị",
+                "access-all": "Cho phép truy cập tất cả thiết bị trên hệ thống"
+            },
+            "password-dialog": {
+                "title": "Thay đổi mật khẩu",
+                "password": "Mật khẩu",
+                "confirm-password": "Nhập lại mật khẩu",
+                "logout": "Đăng xuất người dùng này"
+            },
+            "main": {
+                "reload-required": "Tải lại trang để cập nhật dữ liệu. Người dùng mới: {{add}}. Đã cập nhật: {{update}}. Đã xóa: {{remove}}.",
+                "action-new-user": "Thêm người dùng",
+                "action-reload": "Tải lại trang",
+                "action-delete-user": "Xóa người dùng",
+                "action-edit-user": "Cập nhập thông tin",
+                "action-lock-user": "Khóa người dùng",
+                "action-unlock-user": "Kích hoạt người dùng",
+                "action-logout-user": "Đăng xuất người dùng",
+                "action-change-password": "Thay đổi mật khẩu",
+                "action-change-series": "Quyền truy cập thiết bị"
+            },
+            "remove-user-dialog": {
+                "title": "Xác nhận",
+                "content": "Xóa người dùng này đồng thời đăng xuất khỏi tất cả thiết bị đang đăng nhập?"
+            }
+        },
+        "manage-seri": {
+            "table": {
+                "value": "Mã thiết bị",
+                "phone": "Điện thoại",
+                "unit": "Đơn vị",
+                "created-at": "Ngày tạo",
+                "updated-at": "Ngày cập nhật",
+                "created-by": "Người tạo",
+                "updated-by": "Người cập nhật"
+            },
+            "seri-dialog": {
+                "title-detail": "Thông tin thiết bị",
+                "title-update": "Cập nhật thông tin thiết bị",
+                "title-register": "Đăng ký thiết bị mới",
+                "value": "Mã thiết bị",
+                "phone": "Điện thoại",
+                "unit": "Đơn vị"
+            },
+            "main": {
+                "action-new-seri": "Thêm thiết bị",
+                "action-reload": "Tải lại trang",
+                "action-delete-seri": "Xóa thiết bị",
+                "action-edit-seri": "Cập nhập thông tin"
+            },
+            "remove-seri-dialog": {
+                "title": "Xác nhận",
+                "content": "Xóa thiết bị này cùng toàn bộ dữ liệu?"
+            }
+        },
+        "manage-request": {
+            "table": {
+                "username": "Tên đăng nhập",
+                "status": "Trạng thái",
+                "online": "Đang đăng nhập",
+                "fullname": "Tên đầy đủ",
+                "role": "Vai trò",
+                "email": "Email",
+                "phone": "Điện thoại",
+                "unit": "Đơn vị",
+                "created-at": "Ngày tạo",
+                "approved-at": "Ngày chấp thuận",
+                "approved-by": "Người chấp thuận"
+            },
+            "main": {
+                "action-reload": "Tải lại trang",
+                "action-delete-request": "Xóa yêu cầu",
+                "action-approve-request": "Chấp nhận yêu cầu"
+            },
+            "remove-request-dialog": {
+                "title": "Xác nhận",
+                "content": "Xóa yêu cầu này?"
+            }
+        },
+        "manage-backup": {
+            "table": {
+                "created-at": "Ngày tạo",
+                "updated-at": "Ngày cập nhật",
+                "created-by": "Người tạo",
+                "updated-by": "Người cập nhật",
+                "date": "Ngày sao lưu",
+                "run-date": "Ngày chạy",
+                "category": "Dữ liệu",
+                "status": "Trạng thái"
+            },
+            "backup-dialog": {
+                "title": "Tạo bản sao lưu",
+                "date": "Ngày sao lưu",
+                "run-date": "Ngày chạy",
+                "run-now": "Chạy ngay bây giờ",
+                "category": "Dữ liệu sao lưu"
+            },
+            "main": {
+                "action-reload": "Tải lại trang",
+                "action-new-backup": "Thêm bản sao lưu",
+                "action-run-backup": "Chạy bản sao lưu",
+                "action-cancel-backup": "Tạm dừng bản sao lưu",
+                "action-see-details": "Xem lịch sử",
+                "action-pending-backup": "Sẵn sàng bản sao lưu",
+                "action-remove-backup": "Xóa bản sao lưu"
+            },
+            "remove-user-dialog": {
+                "title": "Xác nhận",
+                "content": "Xóa người dùng này đồng thời đăng xuất khỏi tất cả thiết bị đang đăng nhập?"
+            },
+            "details-dialog": {
+                "title": "Lịch sử sao lưu",
+                "msg-system-create-backup": "Hệ thống tự động tạo bản sao lưu",
+                "msg-user-create-backup": "Người dùng tạo bản sao lưu",
+                "msg-system-run-backup": "Hệ thống tự động chạy bản sao lưu",
+                "msg-user-run-backup": "Người dụng kích hoạt chạy bản sao lưu",
+                "msg-cancel-out-of-run-date": "Bản sao lưu bị hủy bỏ vì quá giờ chạy",
+                "msg-user-cancel-backup": "Người dùng hủy bản sao lưu",
+                "msg-backup-error": "Bản sao lưu thất bại do xảy ra lỗi",
+                "msg-backup-success": "Sao lưu thành công, tổng cộng {{count}} hàng được sao lưu",
+                "msg-backup-pending": "Người dùng kích hoạt sẵn sàng bản sao lưu"
+            }
+        },
+        "acc-viewer": {
+            "info": "Thông tin người dùng",
+            "username": "Tên đăng nhập",
+            "status": "Trạng thái",
+            "online": "Đang đăng nhập",
+            "fullname": "Tên đầy đủ",
+            "role": "Vai trò",
+            "email": "Email",
+            "phone": "Điện thoại",
+            "unit": "Đơn vị",
+            "created-at": "Ngày tạo",
+            "updated-at": "Ngày cập nhật",
+            "created-by": "Người tạo",
+            "updated-by": "Người cập nhật",
+            "active": "Kích hoạt",
+            "inactive": "Đã khóa"
+        },
+        "seri-data-viewer": {
+            "table": {
+                "day": "Ngày",
+                "time": "Giờ",
+                "longitude": "Kinh độ",
+                "latitude": "Vĩ độ",
+                "mode": "Chế độ",
+                "draDoseRate": "draDoseRate",
+                "draDose": "draDose",
+                "neutron": "neutron",
+                "actAlpha": "actAlpha",
+                "actBeta": "actBeta",
+                "actGamma": "actGamma"
+            },
+            "main": {
+                "seri": "Mã thiết bị",
+                "move-to-table": "Di chuyển đến bảng dữ liệu",
+                "move-to-line-chart": "Di chuyển đến biểu đồ dữ liệu",
+                "select-seri": "Chọn một thiết bị",
+                "past-data": "Quá khứ",
+                "current": "Hiện tại"
+            },
+            "chart-component": {
+                "select-label": "Thông số hiển thị",
+                "select-placeholder": "Chọn các thông số",
+                "select-target-data-label": "Dữ liệu",
+                "target-data-real": "Thực tế",
+                "target-data-table": "Trên bảng"
+            },
+            "duration-picker": {
+                "title": "Chọn khoảng thời gian",
+                "tooltip": "Chọn thời gian hiển thị dữ liệu",
+                "from": "Từ",
+                "to": "Đến"
+            }
+        },
+        "seri-data-heatmap-viewer": {
+            "heatmap-component": {
+                "prop": "Chỉ số",
+                "duration": "Thời gian",
+                "operation": "Hiển thị theo"
+            }
+        },
+        "import-data-dialog": {
+            "title": "Khôi phục dữ liệu",
+            "upload-csv": "Chọn file (CSV)",
+            "import-type-select": "Loại dữ liệu",
+            "step1": "Chuẩn bị dữ liệu",
+            "step2": "Tiến hành khôi phục",
+            "warning": "Cảnh báo",
+            "analyze": "Phân tích",
+            "missing-headers": "Thiếu cột",
+            "invalid-data": "Không hợp lệ",
+            "duplicate-data": "Trùng lặp",
+            "valid-data": "Hợp lệ",
+            "options": "Tùy chọn",
+            "stop-on-error": "Dừng khi gặp lỗi",
+            "merge-data": "Cập nhật dữ liệu",
+            "delete-data": "Xóa dữ liệu",
+            "init-seri": "Khởi tạo thiết bị",
+            "result": "Kết quả",
+            "error": "Lỗi",
+            "rejected": "Hủy",
+            "inserted": "Tạo mới",
+            "updated": "Cập nhật",
+            "deleted": "Xóa",
+            "remark": {
+                "stop-on-error": "Dừng quá trình khôi phục khi gặp lỗi",
+                "merge-data": "Cập nhật dữ liệu nếu nó đã tồn tại, nếu không, tạo mới dữ liệu",
+                "delete-data": "Xóa các dữ liệu cũ trong khoảng thời gian trước khi khôi phục. Vui lòng bỏ chọn nếu bạn chỉ muốn khôi phục các dữ liệu bị mất",
+                "init-seri": "Tạo mới thiết bị nếu nó chưa tồn tại. Vui lòng bỏ chọn nếu bạn chỉ muốn khôi phục dữ liệu của các thiết bị đang có trên hệ thống"
+            }
+        }
+    },
+    "chart": {
+        "config": {
+            "seri-data-line": {
+                "actAlpha-y-axis-label": "actAlpha",
+                "actBeta-y-axis-label": "actBeta",
+                "actGamma-y-axis-label": "actGamma",
+                "draDose-y-axis-label": "draDose",
+                "draDoseRate-y-axis-label": "draDoseRate",
+                "neutron-y-axis-label": "neutron"
+            }
+        }
+    },
+    "error": {
+        "validation": {
+            "username-space": "Tên đăng nhập không thể chứa kí tự cách",
+            "username-required": "Tên đăng nhập là bắt buộc",
+            "password-at-least": "Mật khẩu phải chứa ít nhất {{count}} ký tự",
+            "password-upper": "Mật khẩu phải chứa ít nhất một ký tự in hoa",
+            "password-lower": "Mật khẩu phải chứa ít nhất một ký tự thường",
+            "password-number": "Mật khẩu phải chứa ít nhất một ký tự số",
+            "password-special": "Mật khẩu phải chứa ít nhất một ký tự đặc biệt",
+            "password-required": "Mật khẩu là bắt buộc",
+            "email-format": "Email không hợp lệ",
+            "email-required": "Email là bắt buộc",
+            "phone-required": "Số điện thoại là bắt buộc",
+            "role-required": "Vai trò là bắt buộc",
+            "unit-at-least-most": "Đơn vị phải từ {{from}} đến {{to}} ký tự",
+            "unit-required": "Đơn vị là bắt buộc",
+            "fullname-at-least-most": "Tên hiển thị phải từ {{from}} đến {{to}} ký tự",
+            "fullname-required": "Tên hiển thị là bắt buộc",
+            "confirm-password-match": "Mật khẩu không khớp",
+            "confirm-password-required": "Xác thực mật khẩu là bắt buộc",
+            "only-number-and-char": "Chỉ chấp nhận chữ cái và số",
+            "seri-value-at-least-most": "Mã thiết bị phải từ {{from}} đến {{to}} ký tự",
+            "seri-value-required": "Mã thiết bị là bắt buộc",
+            "phone-invalid": "Số điện thoại không hợp lệ",
+            "empty-backup-date": "Ngày sao lưu là bắt buộc",
+            "empty-backup-category": "Vui lòng chọn ít nhất một loại dữ liệu sao lưu",
+            "empty-backup-run-date": "Ngày chạy sao lưu là bắt buộc"
+        },
+        "request": {
+            "username-existed": "Tên đăng nhập đã được sử dụng",
+            "phone-existed": "Số điện thoại đã được sử dụng",
+            "email-existed": "Email đã được sử dụng",
+            "seri-already-existed": "Mã thiết bị đã tồn tại",
+            "no-request-id-found": "Không tìm thấy request",
+            "account-request-already-approved": "Yêu cầu đã được chấp thuận trước đó",
+            "backup-already-canceled": "Bản sao lưu đã được hủy trước đó",
+            "backup-running-or-success": "Bản sao lưu đang chạy hoặc đã thành công",
+            "internal-server-error": "Máy chủ xảy ra lỗi, vui lòng thử lại sau.",
+            "out-of-login-session": "Phiên đăng nhập đã hết hạn",
+            "no-backup-found": "Không tìm thấy bản sao lưu",
+            "backup-already-running": "Bản sao lưu đã chạy trước đó",
+            "backup-is-success": "Bản sao lưu đã thành công",
+            "backup-already-cancel": "Bản sao lưu đã được hủy bỏ trước đó",
+            "backup-is-running": "Bản sao lưu đang chạy",
+            "backup-is-error": "Bản sao lưu đã bị lỗi",
+            "backup-already-pending": "Bản sao lưu đã sẵn sàng trước đó",
+            "backup-is-not-cancel": "Bản sao lưu đang không ở trạng thái hủy bỏ"
+        }
+    }
+}

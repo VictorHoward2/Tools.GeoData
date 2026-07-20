@@ -1,0 +1,229 @@
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { Link } from "react-router-dom";
+import {
+  Drawer,
+  List,
+  ListItem,
+  ListItemText,
+  Collapse,
+  IconButton,
+  Divider,
+  Button,
+} from "@mui/material";
+import { Menu as MenuIcon, ExpandLess, ExpandMore } from "@mui/icons-material";
+import useRoute from "../../contexts/useRoute";
+import { ERoutePath } from "../../config/route";
+import { useTranslation } from "react-i18next";
+import { useAuthContext } from "../../contexts/useAuthContext";
+import { EUserRole } from "../../data";
+import ImportDataDialog, {
+  IImportDataDialogRef,
+} from "../manage/import/ImportDataDialog";
+
+interface MenuItem {
+  title: string;
+  path?: string;
+  children?: MenuItem[];
+  role?: number;
+  action?: string;
+}
+
+const menuItems: MenuItem[] = [
+  {
+    title: "common.title.home",
+    path: ERoutePath.HOME,
+  },
+  {
+    title: "common.title.seri-viewer",
+    path: ERoutePath.SERI_VIEWER,
+  },
+  {
+    title: "common.title.seri-heatmap-viewer",
+    path: ERoutePath.SERI_HEATMAP_VIEWER,
+  },
+  {
+    title: "common.title.user-viewer",
+    path: ERoutePath.USER_VIEWER,
+  },
+  {
+    title: "common.title.management",
+    role: EUserRole.ADMIN,
+    children: [
+      {
+        title: "common.title.manage-user",
+        path: ERoutePath.MANAGE_USER,
+      },
+      {
+        title: "common.title.manage-seri",
+        path: ERoutePath.MANAGE_SERI,
+      },
+      {
+        title: "common.title.manage-account",
+        path: ERoutePath.MANAGE_ACCOUNT_REQUEST,
+      },
+      {
+        title: "common.title.manage-backup",
+        path: ERoutePath.MANAGE_BACKUP,
+      },
+      {
+        title: "common.title.manage-import",
+        action: "import",
+      },
+    ],
+  },
+];
+
+const Sidebar: React.FC = () => {
+  const { config } = useRoute();
+  const [openItems, setOpenItems] = useState<{ [key: string]: boolean }>({});
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const { t } = useTranslation();
+  const { logout, user, isLogin } = useAuthContext();
+  const importDialogRef = useRef<IImportDataDialogRef | null>(null);
+
+  const items = useMemo(() => {
+    return menuItems.map((m): MenuItem => {
+      if (m.path === ERoutePath.USER_VIEWER && user) {
+        return {
+          ...m,
+          path: ERoutePath.USER_VIEWER_NAVIGATE.replace(":userId", user._id),
+        };
+      }
+      return m;
+    });
+  }, [user]);
+
+  useEffect(() => {
+    if (!isLogin) {
+      setDrawerOpen(false);
+    }
+  }, [isLogin]);
+
+  useEffect(() => {
+    // Expand all items by default
+    const expandedItems: { [key: string]: boolean } = {};
+    const expandAll = (items: MenuItem[]) => {
+      items.forEach((item) => {
+        if (item.children) {
+          expandedItems[item.title] = true;
+          expandAll(item.children);
+        }
+      });
+    };
+    expandAll(menuItems);
+    setOpenItems(expandedItems);
+  }, []);
+
+  const handleAction = (action: string) => {
+    switch (action) {
+      case "import": {
+        importDialogRef.current?.openDialog();
+        break;
+      }
+    }
+  };
+
+  const handleToggle = ({ path, title, action }: MenuItem) => {
+    if (path || action) {
+      setDrawerOpen(false);
+      if (action) {
+        handleAction(action);
+      }
+    } else {
+      setOpenItems((prev) => ({ ...prev, [title]: !prev[title] }));
+    }
+  };
+
+  const renderMenu = (items: MenuItem[], level = 0) => {
+    return items.map((item, idx) => {
+      const hasPermission =
+        item.role == null ||
+        !!(item.role && user?.role && item.role & user?.role);
+      return (
+        <>
+          {hasPermission ? (
+            <React.Fragment key={item.title}>
+              <ListItem
+                button
+                component={item.path ? Link : "div"}
+                to={item.path || "#"}
+                onClick={() => handleToggle(item)}
+                sx={{
+                  pl: level * 2,
+                  bgcolor: config?.path === item.path ? "#e0e0e0" : "inherit",
+                  borderRadius: 1,
+                  fontWeight: config?.path === item.path ? "bold" : "normal",
+                }}
+              >
+                <ListItemText sx={{ px: 1 }} primary={t(item.title)} />
+                {item.children ? (
+                  openItems[item.title] ? (
+                    <ExpandLess />
+                  ) : (
+                    <ExpandMore />
+                  )
+                ) : null}
+              </ListItem>
+              {item.children && (
+                <Collapse
+                  in={openItems[item.title]}
+                  timeout="auto"
+                  unmountOnExit
+                >
+                  <List disablePadding>
+                    {renderMenu(item.children, level + 1)}
+                  </List>
+                </Collapse>
+              )}
+            </React.Fragment>
+          ) : (
+            <div key={idx}></div>
+          )}
+        </>
+      );
+    });
+  };
+
+  return (
+    <>
+      {isLogin && (
+        <IconButton
+          onClick={() => setDrawerOpen(true)}
+          sx={{ position: "absolute", top: 16, left: 16 }}
+        >
+          <MenuIcon />
+        </IconButton>
+      )}
+      <Drawer
+        open={drawerOpen && isLogin}
+        onClose={() => setDrawerOpen(false)}
+        anchor="left"
+        ModalProps={{
+          BackdropProps: {
+            sx: { backgroundColor: "transparent" },
+          },
+        }}
+      >
+        <List sx={{ p: 1, width: "200px" }}>
+          {renderMenu(items)}
+          <Divider />
+
+          <Button
+            onClick={logout}
+            fullWidth
+            sx={{
+              display: "flex",
+              justifyContent: "flex-start",
+              alignItems: "center",
+            }}
+          >
+            {t("common.title.logout")}
+          </Button>
+        </List>
+      </Drawer>
+      <ImportDataDialog ref={importDialogRef} />
+    </>
+  );
+};
+
+export default Sidebar;

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trạng thái ứng dụng</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .status {
+            font-size: 24px;
+            color: green;
+            font-weight: bold;
+        }
+
+        .info {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h3>Xin chào Admin,</h3>
+        <div class="status">Ứng dụng vừa được khởi động. Vui lòng kiểm tra thông tin chi tiết bên dưới.</div>
+        <div class="info">
+            <p>App đã được bật lúc: <%= time %>
+            </p>
+            <p>Version: <%= version %>
+            </p>
+            <p><strong>Tại sao tôi nhận được email này?</strong></p>
+            <p>Nếu bạn không yêu cầu kích hoạt ứng dụng, vui lòng kiểm tra lại cài đặt bảo mật của bạn.</p>
+        </div>
+    </div>
+</body>
+
+</html>

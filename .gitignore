@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# General
+node_modules
+package-lock.json
+dist
+dist-ssr
+/server/gateway/web-app
+/server/gen-data/generated
+/server/gen-data/src/*.js
+/server/security
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# common-assets
+docs/
+server/src/db/populate/*.json
+server/web
+server/SVG2M-Backup

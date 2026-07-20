@@ -1,0 +1,14 @@
+{
+    "seriDataMapper": {
+        "Mã thiết bị": "seri",
+        "Thời điểm": "time",
+        "Chế độ": "mode",
+        "Kinh độ": "longitude",
+        "Vĩ độ": "latitude"
+    },
+    "seriMapper": {
+        "Mã thiết bị": "value",
+        "Đơn vị": "unit",
+        "Số điện thoại": "phone"
+    }
+}
