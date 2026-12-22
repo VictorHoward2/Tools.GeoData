@@ -1,8 +1,8 @@
-import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import Main from "../common/Main";
 import SeriDataTable from "./SeriDataTable";
 import SeriSearch from "../common/SeriSearch";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ISeriDataExposed,
   ISeriExposedDetail,
@@ -13,14 +13,14 @@ import { type ISeriDataRow } from "./SeriDataTable";
 import { format } from "date-fns";
 import { EDateFormat, ESocketEventServer, EUserRole, SOCKET_CHANNEL } from "../../data";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
-import SeriDataLineChart from "./SeriDataLineChart";
+const SeriDataLineChart = lazy(() => import("./SeriDataLineChart"));
 import { useSocketContext } from "../../contexts/useSocketContext";
 import { useAuthContext } from "../../contexts/useAuthContext";
 import { toast } from "react-toastify";
 import DownloadSeriDataButton from "../common/DownloadSeriDataButton";
 import { useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { DatasetOutlined, ShowChartOutlined } from "@mui/icons-material";
+import { DatasetOutlined, ExpandLess, ShowChartOutlined } from "@mui/icons-material";
 import useDynamicScroll from "../common/useDynamicScroll";
 import { LINE_CHART_MAX_POINTs } from "../../env";
 import SeriDurationPicker, { ISeriDurationPicked } from "./SeriDurationPicker";
@@ -69,6 +69,12 @@ export default function SeriDataViewer() {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [hasPermission, setHasPermission] = useState<boolean>(true);
+  const [showChart, setShowChart] = useState<boolean>(false);
+
+  const openAndScrollToChart = () => {
+    setShowChart(true);
+    setTimeout(() => scrollTo("#seri-chart"), 60);
+  };
 
   const socketContext = useSocketContext();
 
@@ -463,7 +469,7 @@ export default function SeriDataViewer() {
               display: ["none", "none", "block", "block"],
             }}
           >
-            <IconButton color="primary" onClick={() => scrollTo("#seri-chart")}>
+            <IconButton color="primary" onClick={openAndScrollToChart}>
               <ShowChartOutlined />
             </IconButton>
           </Tooltip>
@@ -488,6 +494,7 @@ export default function SeriDataViewer() {
             }}
           />
           <SeriDataViewerUtils
+            onGoToChart={openAndScrollToChart}
             downloadSeriDataProps={{
               hasPermission: hasPermission,
               selectedSeri: selectedSeri,
@@ -550,12 +557,44 @@ export default function SeriDataViewer() {
           />
         </Box>
       </Stack>
-      <Stack id={"seri-chart"} sx={{ mt: 1 }}>
-        <SeriDataLineChart
-          data={chartData}
-          target={targetChartData}
-          onTargetChanged={(val) => setTargetChartData(val)}
-        />
+      <Stack id={"seri-chart"} sx={{ mt: 1, px: [1, 0], pb: 2 }} gap={1}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between">
+          <Typography variant="subtitle1" fontWeight="bold" color="text.primary">
+            Biểu đồ dữ liệu (actAlpha, actBeta, actGamma, ...)
+          </Typography>
+          <Button
+            variant={showChart ? "outlined" : "contained"}
+            color="primary"
+            size="small"
+            startIcon={showChart ? <ExpandLess /> : <ShowChartOutlined />}
+            onClick={() => setShowChart((prev) => !prev)}
+          >
+            {showChart ? "Ẩn biểu đồ" : "Xem biểu đồ"}
+          </Button>
+        </Stack>
+        {showChart && (
+          <Suspense
+            fallback={
+              <Stack
+                alignItems="center"
+                justifyContent="center"
+                sx={{ height: 240 }}
+                gap={1}
+              >
+                <CircularProgress size={28} />
+                <Typography variant="body2" color="text.secondary">
+                  Đang tải biểu đồ...
+                </Typography>
+              </Stack>
+            }
+          >
+            <SeriDataLineChart
+              data={chartData}
+              target={targetChartData}
+              onTargetChanged={(val) => setTargetChartData(val)}
+            />
+          </Suspense>
+        )}
       </Stack>
     </Main>
   );

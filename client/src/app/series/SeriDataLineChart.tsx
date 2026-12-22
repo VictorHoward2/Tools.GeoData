@@ -8,7 +8,6 @@ import {
 } from "react";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
-import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 import { SERI_DATA_CONFIG, USeriDataChartCategory } from "./chart-config";
 import {
   Autocomplete,
@@ -55,11 +54,47 @@ export default function SeriDataLineChart({
   >({});
   const seriesRecordDict = useRef<Record<string, am5xy.LineSeries>>({});
 
+  const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState<boolean>(false);
+  const [inView, setInView] = useState<boolean>(true);
+  const [pageVisible, setPageVisible] = useState<boolean>(
+    typeof document !== "undefined" ? !document.hidden : true
+  );
+  const isActive = inView && pageVisible;
 
   const sortedData = useMemo(() => {
     return [...data].sort((d1, d2) => d1.date - d2.date);
   }, [data]);
+  const sortedDataRef = useRef<ISeriDataRow[]>(sortedData);
+  const dirtyRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    sortedDataRef.current = sortedData;
+    dirtyRef.current = true;
+  }, [sortedData]);
+
+  // Pause chart updates when scrolled out of view or browser tab is hidden
+  useEffect(() => {
+    const onVisibilityChange = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const el = chartContainerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          setInView(entries.some((entry) => entry.isIntersecting));
+        },
+        { rootMargin: "100px" }
+      );
+      observer.observe(el);
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      observer?.disconnect();
+    };
+  }, []);
 
   const onYAxesCategoriesChanged = useCallback(
     (newCategories: USeriDataChartCategory[], data: ISeriDataRow[]) => {
@@ -138,21 +173,23 @@ export default function SeriDataLineChart({
     []
   );
 
+  // Flush latest data only when chart is actively visible
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !isActive || !dirtyRef.current) return;
     const seriesDict = seriesRecordDict.current;
+    const latest = sortedDataRef.current;
     for (const seri of Object.values(seriesDict)) {
-      seri.data.setAll(sortedData);
+      seri.data.setAll(latest);
     }
-  }, [ready, sortedData]);
+    dirtyRef.current = false;
+  }, [ready, isActive, sortedData]);
 
   useLayoutEffect(() => {
     const root = am5.Root.new("chart-container");
     rootRef.current = root;
 
-    // Config root: theme, layout,..
+    // Config root without animation theme for faster, lighter rendering
     root.container.set("layout", root.verticalLayout);
-    root.setThemes([am5themes_Animated.new(root)]);
 
     const chart = root.container.children.push(
       am5xy.XYChart.new(root, {
@@ -185,7 +222,7 @@ export default function SeriDataLineChart({
      * X-axis (Time axis)
      */
     const xAxis = chart.xAxes.push(
-      am5xy.GaplessDateAxis.new(root, {
+      am5xy.DateAxis.new(root, {
         baseInterval: {
           timeUnit: "second",
           count: 1,
@@ -211,7 +248,8 @@ export default function SeriDataLineChart({
      */
     onYAxesCategoriesChanged(categories, sortedData);
 
-    // Ready
+    // Ready (initial data already passed to onYAxesCategoriesChanged)
+    dirtyRef.current = false;
     setReady(true);
 
     return () => {
@@ -236,7 +274,7 @@ export default function SeriDataLineChart({
 
   return (
     <Box>
-      <Stack direction={"row"} gap={1}>
+      <Stack direction={["column", "row"]} gap={1}>
         <Box flex={1}>
           {/* Select category */}
           <Autocomplete
@@ -309,7 +347,7 @@ export default function SeriDataLineChart({
           />
         </Box>
         <Box>
-          <FormControl sx={{ width: "150px" }}>
+          <FormControl sx={{ width: ["100%", "150px"] }}>
             <InputLabel id="seri-data-line-chart-target-data-select">
               {t(
                 "page.seri-data-viewer.chart-component.select-target-data-label"
@@ -338,6 +376,7 @@ export default function SeriDataLineChart({
         </Box>
       </Stack>
       <div
+        ref={chartContainerRef}
         id="chart-container"
         style={{ width: "100%", height: "600px" }}
       ></div>

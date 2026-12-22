@@ -28,6 +28,7 @@ import { ISeriDurationPicked } from "./SeriDurationPicker";
 import { ETargetChartData } from "./data";
 
 interface IProps extends IconButtonProps {
+  onGoToChart?: () => void;
   downloadSeriDataProps?: {
     selectedSeri: ISeriExposedSimple | null;
     hasPermission: boolean;
@@ -41,7 +42,7 @@ interface IProps extends IconButtonProps {
 
 const SeriDataViewerUtils = forwardRef<HTMLButtonElement, IProps>(
   (props, ref) => {
-    const { downloadSeriDataProps, sharePageProps, ...rest } = props;
+    const { onGoToChart, downloadSeriDataProps, sharePageProps, ...rest } = props;
 
     const { t } = useTranslation();
     const scrollTo = useDynamicScroll();
@@ -109,7 +110,12 @@ const SeriDataViewerUtils = forwardRef<HTMLButtonElement, IProps>(
             </MenuItem>
             <MenuItem
               onClick={() => {
-                scrollTo("#seri-chart");
+                handleClose();
+                if (onGoToChart) {
+                  onGoToChart();
+                } else {
+                  scrollTo("#seri-chart");
+                }
               }}
             >
               <ListItemIcon>
