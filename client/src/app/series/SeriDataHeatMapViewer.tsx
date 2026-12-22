@@ -229,19 +229,24 @@ export default function SeriDataHeatMapViewer() {
         component="section"
         boxShadow={1}
         sx={{
-          height: "55px",
+          height: ["auto", "auto", "55px"],
+          minHeight: "55px",
+          flexWrap: ["wrap", "wrap", "nowrap"],
+          alignItems: "center",
           position: "sticky",
           top: 0,
           zIndex: 100,
           backgroundColor: "white",
           boxShadow: 1,
+          px: [1, 1, 0],
+          py: [0.75, 0.75, 0],
         }}
-        gap={2}
+        gap={[1, 1, 2]}
       >
-        <Box sx={{ width: "250px" }}>
+        <Box sx={{ width: ["auto", "220px", "250px"], flex: ["1 1 150px", "0 0 auto", "0 0 auto"], minWidth: 0 }}>
           <SeriSearch onChange={onSeriSearched} sx={{ height: "20px" }} />
         </Box>
-        <Stack direction={"column"} sx={{ justifyContent: "center" }}>
+        <Stack direction={"column"} sx={{ justifyContent: "center", flexShrink: 0 }}>
           <SeriDurationPicker
             duration={selectedDuration}
             onChanged={onSelectedDurationChanged}

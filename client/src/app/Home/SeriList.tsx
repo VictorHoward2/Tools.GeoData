@@ -27,29 +27,52 @@ export default function SeriesList({
     <Box
       className="seri-wrapper"
       sx={{
-        p: 1,
+        p: [0.75, 1],
         pt: 0,
-        flex: 1,
+        flex: [0, 0, 1],
         overflowY: "auto",
+        maxHeight: ["130px", "140px", "unset"],
         height: ["unset", "unset", 0],
       }}
     >
       <Box
         sx={{ position: "sticky", top: 0, backgroundColor: "white", zIndex: 1 }}
       >
-        <Box component={"h2"} sx={{ marginTop: 0, paddingTop: 1 }}>
+        <Box
+          component={"h2"}
+          sx={{
+            marginTop: 0,
+            marginBottom: [0.5, 0.5, 1],
+            paddingTop: [0.75, 1],
+            fontSize: ["0.95rem", "1.05rem", "1.25rem"],
+          }}
+        >
           {t("page.home.seri-list")}
         </Box>
         <Divider />
       </Box>
-      <List>
+      <List
+        sx={{
+          display: ["flex", "flex", "block"],
+          flexWrap: "wrap",
+          gap: [0.5, 0.5, 0],
+          py: [0.5, 0.5, 1],
+        }}
+      >
         {series.map((seri) => {
           return (
             <Button
               key={seri._id}
               variant="text"
+              size="small"
               className={isNewData(seriIdToData[seri._id]) ? "blink" : ""}
-              sx={{ display: "block", textAlign: "left", width: "100%" }}
+              sx={{
+                display: ["inline-flex", "inline-flex", "block"],
+                textAlign: ["center", "center", "left"],
+                width: ["auto", "auto", "100%"],
+                minWidth: ["unset", "unset", "64px"],
+                px: [1, 1.5, 1],
+              }}
               onClick={() => onSeriClick && onSeriClick(seri)}
               disabled={seriIdToData[seri._id] == null}
             >

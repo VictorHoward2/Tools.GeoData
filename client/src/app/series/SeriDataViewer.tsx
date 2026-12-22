@@ -291,22 +291,27 @@ export default function SeriDataViewer() {
         component="section"
         boxShadow={1}
         sx={{
-          height: "55px",
+          height: ["auto", "auto", "55px"],
+          minHeight: "55px",
+          flexWrap: ["wrap", "wrap", "nowrap"],
+          alignItems: "center",
           position: "sticky",
           top: 0,
           zIndex: 100,
           backgroundColor: "white",
           boxShadow: 1,
+          px: [1, 1, 0],
+          py: [0.75, 0.75, 0],
         }}
-        gap={2}
+        gap={[1, 1, 2]}
       >
-        <Box sx={{ width: ["200px", "250px"] }}>
+        <Box sx={{ width: ["auto", "220px", "250px"], flex: ["1 1 150px", "0 0 auto", "0 0 auto"], minWidth: 0 }}>
           <SeriSearch
             onChange={onSelectedSeriChanged}
             sx={{ height: "20px" }}
           />
         </Box>
-        <Stack direction={"column"} sx={{ justifyContent: "center" }}>
+        <Stack direction={"column"} sx={{ justifyContent: "center", flexShrink: 0 }}>
           <SeriDurationPicker
             duration={selectedDuration}
             onChanged={onSelectedDurationChanged}
@@ -316,8 +321,9 @@ export default function SeriDataViewer() {
         <Stack
           direction={"column"}
           sx={{
-            flex: 1,
-            alignItems: "center",
+            flex: ["1 1 100px", "1 1 auto", 1],
+            minWidth: 0,
+            alignItems: ["flex-start", "center", "center"],
             justifyItems: "center",
             justifyContent: "center",
           }}
@@ -327,9 +333,19 @@ export default function SeriDataViewer() {
             fontWeight="bold"
             color="primary"
             gutterBottom
-            fontSize={selectedSeri ? "1.5em" : "1.1em"}
             margin={0}
             padding={0}
+            sx={{
+              fontSize: [
+                selectedSeri ? "1.1em" : "0.95em",
+                selectedSeri ? "1.3em" : "1em",
+                selectedSeri ? "1.5em" : "1.1em",
+              ],
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              maxWidth: "100%",
+            }}
           >
             {selectedSeri
               ? selectedSeri.value
@@ -415,7 +431,8 @@ export default function SeriDataViewer() {
         gap={1}
         sx={{
           height: ["unset", "unset", "500px"],
-          display: ["block", "block", "flex"],
+          display: ["flex", "flex", "flex"],
+          flexDirection: ["column", "column", "row"],
         }}
         id={"seri-table"}
       >

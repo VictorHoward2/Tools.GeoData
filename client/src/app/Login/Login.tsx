@@ -104,22 +104,24 @@ export default function Login() {
         display: "flex",
         flexDirection: "row",
         justifyContent: "center",
+        alignItems: ["center", "flex-start"],
+        px: [1.5, 2],
+        py: [2, 3],
         backgroundImage: "url('/images/bg-login.jpg')",
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
-        // alignItems: "center",
       }}
     >
       <Card
         sx={{
-          maxWidth: "100vw",
+          maxWidth: "100%",
           width: "500px",
-          px: 2,
-          py: 2,
-          my: 1
-          // mt: 5,
-          // height: "fit-content",
+          px: [2, 3],
+          py: [2, 3],
+          height: "fit-content",
+          maxHeight: "100%",
+          overflowY: "auto",
         }}
       >
         {/* Header Section */}

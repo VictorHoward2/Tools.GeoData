@@ -104,13 +104,14 @@ export default function Home() {
       }}
     >
       <Stack
-        direction={["row", "row", "column"]}
-        gap={1}
+        direction="column"
+        gap={[0, 0, 1]}
         className="left-wrapper"
         sx={{
-          width: ["unset", "unset", "300px"],
-          height: ["300px", "300px", "100%"],
+          width: ["100%", "100%", "300px"],
+          height: ["auto", "auto", "100%"],
           boxSizing: "border-box",
+          flexShrink: 0,
         }}
       >
         <SeriesList
@@ -120,37 +121,52 @@ export default function Home() {
         />
         <Divider />
         <Stack
-          direction={["column"]}
+          direction={["row", "row", "column"]}
           sx={{
-            width: ["40%", "40%", "unset"],
-            maxWidth: ["300px", "300px", "unset"],
+            width: "100%",
+            alignItems: ["center", "center", "stretch"],
+            justifyContent: ["space-between", "space-between", "flex-start"],
+            flexWrap: ["wrap", "nowrap", "nowrap"],
           }}
         >
-          <Box className="description-wrapper" sx={{ p: 1 }}>
-            <Box component={"h2"} sx={{ marginTop: 0 }}>
+          <Box className="description-wrapper" sx={{ p: [0.75, 1] }}>
+            <Box
+              component={"h2"}
+              sx={{
+                marginTop: 0,
+                marginBottom: [0.5, 0.5, 1],
+                fontSize: ["0.95rem", "1rem", "1.25rem"],
+                display: ["none", "none", "block"],
+              }}
+            >
               {t("page.home.description")}
             </Box>
-            <Stack direction={["column", "column", "row"]} gap={1}>
+            <Stack direction="row" gap={[0.5, 1]}>
               <Button
                 variant="text"
                 color="error"
+                size="small"
                 startIcon={<Place />}
-                sx={{ textTransform: "none" }}
+                sx={{ textTransform: "none", whiteSpace: "nowrap", px: [0.5, 1] }}
               >
                 {t("page.home.connecting")}
               </Button>
               <Button
                 variant="text"
                 color="info"
+                size="small"
                 startIcon={<Place />}
-                sx={{ textTransform: "none" }}
+                sx={{ textTransform: "none", whiteSpace: "nowrap", px: [0.5, 1] }}
               >
                 {t("page.home.disconnected")}
               </Button>
             </Stack>
           </Box>
-          <Divider />
-          <Box className="time-wrapper" sx={{ p: 1 }}>
+          <Divider sx={{ display: ["none", "none", "block"] }} />
+          <Box
+            className="time-wrapper"
+            sx={{ p: [0.75, 1], fontSize: ["0.85rem", "0.95rem", "inherit"] }}
+          >
             <Timer />
           </Box>
         </Stack>
@@ -160,7 +176,7 @@ export default function Home() {
         sx={{
           flex: 1,
           height: ["unset", "unset", "100%"],
-          minHeight: ["400px", "400px", "unset"],
+          minHeight: ["60dvh", "60dvh", "unset"],
           boxSizing: "border-box",
           textAlign: "center",
         }}

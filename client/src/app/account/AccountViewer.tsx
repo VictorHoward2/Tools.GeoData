@@ -201,20 +201,24 @@ export default function AccountViewer() {
             <Typography variant="h6" gutterBottom fontWeight="bold">
               {t("page.acc-viewer.info")}
             </Typography>
-            <Stack spacing={1.5} sx={{ pl: 2, mt: 3 }}>
+            <Stack spacing={1.5} sx={{ pl: [0.5, 2], mt: [2, 3] }}>
               {userInfo.map(({ label, value }) => (
-                <Stack key={label} direction="row" alignItems="center">
+                <Stack key={label} direction="row" alignItems="flex-start" gap={1}>
                   <Typography
                     variant="subtitle2"
                     fontWeight="bold"
-                    sx={{ width: 120, flexShrink: 0 }}
+                    sx={{ width: [105, 120], flexShrink: 0 }}
                   >
                     {label}:
                   </Typography>
                   <Typography
                     variant="body1"
                     color="text.secondary"
-                    sx={{ flexGrow: 1 }}
+                    sx={{
+                      flexGrow: 1,
+                      minWidth: 0,
+                      wordBreak: "break-word",
+                    }}
                   >
                     {value ?? "—"}
                   </Typography>

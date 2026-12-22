@@ -148,6 +148,9 @@ const SignUp: React.FC = () => {
         display: "flex",
         flexDirection: "row",
         justifyContent: "center",
+        alignItems: "flex-start",
+        px: [1.5, 2],
+        py: [1.5, 2],
         backgroundImage: "url('/images/bg-login.jpg')",
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
@@ -156,13 +159,12 @@ const SignUp: React.FC = () => {
     >
       <Card
         sx={{
-          maxWidth: "100vw",
+          maxWidth: "100%",
           width: "600px",
-          // backgroundColor: "#eeeeee",
-          px: 2,
-          pt: 1,
-          my: 1,
-          overflowY: "auto"
+          px: [2, 3],
+          py: 2,
+          maxHeight: "100%",
+          overflowY: "auto",
         }}
       >
         <Typography
@@ -186,7 +188,7 @@ const SignUp: React.FC = () => {
               borderRadius: isSmallScreen ? 0 : 2,
             }}
           >
-            <Stack direction={"row"} gap={1}>
+            <Stack direction={["column", "row"]} gap={1}>
               {/* Username field */}
               <TextField
                 fullWidth
