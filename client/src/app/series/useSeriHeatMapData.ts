@@ -100,129 +100,95 @@ export default function useSeriHeatMapData(
       seriToData[seri.value] = dataMap[seri.value] ?? [];
     }
 
+    const bucketMs = duration * 60000;
     const result: IHeatMapDataParsed[] = [];
-    const timeToXCate: Record<string, string> = {};
-    for (const [seri, data] of Object.entries(seriToData)) {
+    const ithToXCate = new Map<number, string>();
+    const xCateToTime = new Map<string, number>();
+
+    for (const [seri, rows] of Object.entries(seriToData)) {
       const xCateToData: Record<string, IHeatMapDataParsed[]> = {};
-      for (const d of data) {
+      for (const d of rows) {
+        const ms = new Date(d.time).getTime();
+        if (Number.isNaN(ms)) continue;
+
         const value = d[prop] ?? 0;
-        const cachedXCate = timeToXCate[d.time];
-        if (cachedXCate != null) {
-          xCateToData[cachedXCate] ??= [];
-          xCateToData[cachedXCate].push({
-            value: value,
-            xCate: cachedXCate,
-            yCate: seri,
-          });
-        } else {
-          const ith = Math.floor(new Date(d.time).getTime() / 60000 / duration);
-          const xCate = convertMinutesToLocalDateTime(ith, duration);
-          timeToXCate[d.time] = xCate;
-          xCateToData[xCate] ??= [];
-          xCateToData[xCate].push({
-            value: value,
-            xCate: xCate,
-            yCate: seri,
-          });
+        const ith = Math.floor(ms / bucketMs);
+        let xCate = ithToXCate.get(ith);
+        if (xCate == null) {
+          xCate = convertMinutesToLocalDateTime(ith, duration);
+          ithToXCate.set(ith, xCate);
+          xCateToTime.set(xCate, ith * bucketMs);
         }
+
+        if (xCateToData[xCate] == null) {
+          xCateToData[xCate] = [];
+        }
+        xCateToData[xCate].push({
+          value,
+          xCate,
+          yCate: seri,
+        });
       }
+
       for (const [xCate, gd] of Object.entries(xCateToData)) {
+        if (gd.length === 0) continue;
+
+        let computed = 0;
         switch (operation) {
           case EHeatMapOperation.SUM: {
-            let sum = 0;
-            for (const d of gd) {
-              sum += d.value;
+            for (const item of gd) {
+              computed += item.value;
             }
-            result.push({
-              xCate: xCate,
-              yCate: seri,
-              value: sum,
-              tooltip: toTooltip(
-                xCate,
-                seri,
-                sum,
-                gd,
-                duration,
-                operation,
-                prop
-              ),
-            });
             break;
           }
           case EHeatMapOperation.AVERAGE: {
-            let sum = 0;
-            for (const d of gd) {
-              sum += d.value;
+            for (const item of gd) {
+              computed += item.value;
             }
-            const aver = sum / gd.length;
-            result.push({
-              xCate: xCate,
-              yCate: seri,
-              value: aver,
-              tooltip: toTooltip(
-                xCate,
-                seri,
-                aver,
-                gd,
-                duration,
-                operation,
-                prop
-              ),
-            });
+            computed /= gd.length;
             break;
           }
           case EHeatMapOperation.MIN: {
-            const min = Math.min(...gd.map((d) => d.value));
-            result.push({
-              xCate: xCate,
-              yCate: seri,
-              value: min,
-              tooltip: toTooltip(
-                xCate,
-                seri,
-                min,
-                gd,
-                duration,
-                operation,
-                prop
-              ),
-            });
+            computed = gd[0].value;
+            for (let i = 1; i < gd.length; i++) {
+              if (gd[i].value < computed) computed = gd[i].value;
+            }
             break;
           }
           case EHeatMapOperation.MAX: {
-            const max = Math.max(...gd.map((d) => d.value));
-            result.push({
-              xCate: xCate,
-              yCate: seri,
-              value: max,
-              tooltip: toTooltip(
-                xCate,
-                seri,
-                max,
-                gd,
-                duration,
-                operation,
-                prop
-              ),
-            });
+            computed = gd[0].value;
+            for (let i = 1; i < gd.length; i++) {
+              if (gd[i].value > computed) computed = gd[i].value;
+            }
             break;
           }
         }
+
+        result.push({
+          xCate,
+          yCate: seri,
+          value: computed,
+          tooltip: toTooltip(
+            xCate,
+            seri,
+            computed,
+            gd,
+            duration,
+            operation,
+            prop
+          ),
+        });
       }
     }
 
-    const xCateSet: Set<string> = new Set();
-    const xCateToTime: Record<string, string> = {};
-    Object.entries(timeToXCate).forEach(([time, xCate]) => {
-      xCateSet.add(xCate);
-      xCateToTime[xCate] = time;
-    });
+    const xCates = [...xCateToTime.keys()].sort(
+      (a, b) => (xCateToTime.get(a) ?? 0) - (xCateToTime.get(b) ?? 0)
+    );
+
     return {
       data: result,
       yCates: Object.keys(seriToData),
-      xCates: [...xCateSet].sort((s1, s2) => {
-        return xCateToTime[s1].localeCompare(xCateToTime[s2]);
-      }),
+      xCates,
     };
   }, [dataMap, duration, operation, prop, series]);
 

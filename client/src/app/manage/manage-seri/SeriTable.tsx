@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Chip, Stack, Typography } from "@mui/material";
 import { DataGrid, DataGridProps, GridColDef } from "@mui/x-data-grid";
 import { ISeriExposedDetail } from "../../../api/data";
 import React, { useMemo } from "react";
@@ -97,10 +97,12 @@ const columns: GridColDef[] = [
 interface IProps extends Omit<DataGridProps, "columns"> {
   series: ISeriExposedDetail[];
   hideColumns?: string[];
+  title?: string;
+  headerExtra?: React.ReactNode;
 }
 
 const SeriTable = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
-  const { series, hideColumns, ...rest } = props;
+  const { series, hideColumns, title, headerExtra, ...rest } = props;
 
   const calcColumns = useMemo(() => {
     if (!hideColumns) return columns;
@@ -132,13 +134,49 @@ const SeriTable = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
         width: "100%",
       }}
     >
-      <Box sx={{ display: "flex", justifyContent: "flex-end", px: 1.5, py: 0.75 }}>
-        <TableFilterButton
-          columns={filterColumns}
-          onChanged={updateConditions}
-          conditions={conditions}
-        />
-      </Box>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        sx={{
+          px: 2,
+          py: 1,
+          borderBottom: "1px solid #e2e8f0",
+          backgroundColor: "#fafbfc",
+          flexShrink: 0,
+        }}
+        gap={1}
+      >
+        <Stack direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
+          <Typography
+            variant="subtitle2"
+            fontWeight={700}
+            color="text.primary"
+            noWrap
+          >
+            {title ?? "Danh sách thiết bị"}
+          </Typography>
+          <Chip
+            label={`${filtered.length} thiết bị`}
+            size="small"
+            sx={{
+              height: 22,
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              backgroundColor: "#e0f2fe",
+              color: "#0369a1",
+            }}
+          />
+        </Stack>
+        <Stack direction="row" alignItems="center" gap={1} sx={{ flexShrink: 0 }}>
+          {headerExtra}
+          <TableFilterButton
+            columns={filterColumns}
+            onChanged={updateConditions}
+            conditions={conditions}
+          />
+        </Stack>
+      </Stack>
       <Box sx={{ flex: 1, minHeight: 0 }}>
         <DataGrid
           ref={ref}
@@ -149,15 +187,23 @@ const SeriTable = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
           columns={calcColumns}
           disableColumnFilter
           sx={{
-            "& .MuiDataGrid-root": {
-              border: "none",
+            border: "none",
+            "& .MuiDataGrid-columnHeaders": {
+              backgroundColor: "#f8fafc",
+              borderBottom: "1px solid #e2e8f0",
             },
             "& .MuiDataGrid-cell": {
               wordWrap: "break-word",
               whiteSpace: "normal",
+              borderBottom: "1px solid #f1f5f9",
             },
             "& .MuiDataGrid-columnHeaderTitle": {
-              fontWeight: "bold",
+              fontWeight: 700,
+              color: "#334155",
+            },
+            "& .MuiDataGrid-footerContainer": {
+              borderTop: "1px solid #e2e8f0",
+              backgroundColor: "#fafbfc",
             },
           }}
         />

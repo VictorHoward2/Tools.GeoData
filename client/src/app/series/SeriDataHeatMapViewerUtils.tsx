@@ -29,6 +29,7 @@ import {
 } from "./useSeriHeatMapData";
 
 interface IProps extends IconButtonProps {
+  onGoToChart?: () => void;
   sharePageProps?: {
     series: ISeriExposedDetail[];
     selectedDuration: ISeriDurationPicked;
@@ -40,7 +41,7 @@ interface IProps extends IconButtonProps {
 
 const SeriDataHeatMapViewerUtils = forwardRef<HTMLButtonElement, IProps>(
   (props, ref) => {
-    const { sharePageProps, ...rest } = props;
+    const { onGoToChart, sharePageProps, ...rest } = props;
 
     const { t } = useTranslation();
     const scrollTo = useDynamicScroll();
@@ -89,6 +90,7 @@ const SeriDataHeatMapViewerUtils = forwardRef<HTMLButtonElement, IProps>(
           <MenuList>
             <MenuItem
               onClick={() => {
+                handleClose();
                 scrollTo("#seri-table");
               }}
             >
@@ -103,7 +105,12 @@ const SeriDataHeatMapViewerUtils = forwardRef<HTMLButtonElement, IProps>(
             </MenuItem>
             <MenuItem
               onClick={() => {
-                scrollTo("#seri-chart");
+                handleClose();
+                if (onGoToChart) {
+                  onGoToChart();
+                } else {
+                  scrollTo("#seri-chart");
+                }
               }}
             >
               <ListItemIcon>
@@ -125,7 +132,7 @@ const SeriDataHeatMapViewerUtils = forwardRef<HTMLButtonElement, IProps>(
               >
                 <ListItemIcon>
                   <SharePageButton
-                    target={ENavigationPage.SERI_DATA_VIEWER}
+                    target={ENavigationPage.SERI_DATA_HEATMAP}
                     params={toSeriDataHeatmapParams(
                       sharePageProps.series,
                       sharePageProps.selectedDuration,
