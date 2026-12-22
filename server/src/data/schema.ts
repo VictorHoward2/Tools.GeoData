@@ -57,11 +57,10 @@ export enum EUserAccountRequestStatus {
 }
 
 export interface IAccountRequest {
-  // Account data
   username: string;
   password: string;
   role: EUserRole;
-  email: string | null;
+  email: string;
   phone: string | null;
   fullname: string | null;
   avatar: string | null;

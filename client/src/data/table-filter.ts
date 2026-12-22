@@ -122,9 +122,16 @@ const isTrustString = (value: any): value is string => {
   return typeof value === "string";
 };
 
-const toDate = (value: any) => {
+const toDate = (value: any, strict = false) => {
   const d = new Date(value);
   if (!isNaN(d.getTime())) {
+    // Reset into 00:00:00
+    if (!strict) {
+      d.setHours(0);
+      d.setSeconds(0);
+      d.setMinutes(0);
+      d.setMilliseconds(0);
+    }
     return d;
   }
   return null;

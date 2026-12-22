@@ -5,14 +5,18 @@
   "main": "index.ts",
   "scripts": {
     "build": "npx tsc",
+    "package:web": "pkg dist/index.js --config pkg.web.json --output package/web.exe",
+    "package:svg-data": "pkg dist/svg-data.js --config pkg.svg-data.json --output package/svg-data.exe",
     "start": "ts-node index.ts",
-    "dev": "nodemon index.ts"
+    "dev": "nodemon index.ts",
+    "dev:svg-data": "nodemon svg-data.ts"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@msgpack/msgpack": "^3.1.1",
     "@socket.io/cluster-adapter": "^0.2.2",
+    "@yao-pkg/pkg": "^6.4.0",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
     "cookie-parser": "^1.4.7",
@@ -22,6 +26,7 @@
     "ejs": "^3.1.10",
     "express": "^4.17.1",
     "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "jwt-decode": "^4.0.0",
     "mongoose": "^7.6.1",
@@ -49,5 +54,10 @@
     "concurrently": "^8.2.2",
     "nodemon": "^2.0.22",
     "typescript": "^5.2.2"
+  },
+  "pkg": {
+    "assets": [
+      "node_modules/bcrypt/lib/binding/**/*"
+    ]
   }
 }

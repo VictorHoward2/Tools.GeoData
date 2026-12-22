@@ -29,10 +29,11 @@ export interface ISeriDialogRef {
 }
 
 const SeriDialog = forwardRef<ISeriDialogRef, IProps>(({ onUpdated }, ref) => {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [data, setData] = useState<ISeriExposedDetail | null>(null);
-  const { t } = useTranslation();
 
   const formik = useFormik<ISeriFormData>({
     initialValues: {

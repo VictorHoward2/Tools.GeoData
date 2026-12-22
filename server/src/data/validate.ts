@@ -189,6 +189,22 @@ export const assertYearMonthDayString = (value: any, message = ""): string => {
   );
 };
 
+export const assertDayMonthYearString = (value: any, message = ""): string => {
+  return assertString(
+    value,
+    message,
+    (v) => typeof v === "string" && isMatch(v, EDateFormat.DAY_MONTH_YEAR)
+  );
+};
+
+export const assertHHMMSSString = (value: any, message = ""): string => {
+  return assertString(
+    value,
+    message,
+    (v) => typeof v === "string" && isMatch(v, EDateFormat.HOUR_MINUTE_SECOND)
+  );
+};
+
 export const assertFullDateString = (value: any, message = ""): string => {
   return assertString(
     value,
@@ -211,7 +227,7 @@ export const assertSeriValue = (value: any, message = ""): string => {
 export const assertLongitude = (value: any, message = "") => {
   return assertNumber(value, message, (value) => {
     return (
-      typeof value === "number" && !isNaN(value) && value >= 0 && value <= 180
+      typeof value === "number" && !isNaN(value) && value >= -180 && value <= 180
     );
   });
 };
@@ -219,7 +235,7 @@ export const assertLongitude = (value: any, message = "") => {
 export const assertLatitude = (value: any, message = "") => {
   return assertNumber(value, message, (value) => {
     return (
-      typeof value === "number" && !isNaN(value) && value >= 0 && value <= 180
+      typeof value === "number" && !isNaN(value) && value >= -90 && value <= 90
     );
   });
 };

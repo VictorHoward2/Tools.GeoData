@@ -11,7 +11,7 @@ export const generateToken = (
     },
     ENV.JWT_PRIVATE_KEY,
     {
-      expiresIn: expiresIn,
+      expiresIn: expiresIn as jwt.SignOptions["expiresIn"],
       algorithm: "RS256",
     }
   );

@@ -1,4 +1,4 @@
-import { Box, IconButton, Stack, Tooltip } from "@mui/material";
+import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import Main from "../common/Main";
 import SeriDataTable from "./SeriDataTable";
 import SeriSearch from "../common/SeriSearch";
@@ -12,7 +12,6 @@ import { EErrorCode, fetcher, IRequestError } from "../../api";
 import { type ISeriDataRow } from "./SeriDataTable";
 import { format } from "date-fns";
 import { EDateFormat, ESocketEventServer, SOCKET_CHANNEL } from "../../data";
-import SeriDataMap from "./SeriDataMap";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import SeriDataLineChart from "./SeriDataLineChart";
 import { useSocketContext } from "../../contexts/useSocketContext";
@@ -31,13 +30,13 @@ import {
 } from "../navigate/validate";
 import SharePageButton from "../common/SharePageButton";
 import { ISeriDataMapRef } from "./map-config";
-
-enum ETargetChartData {
-  TABLE = 1,
-  REALTIME = 2,
-}
+import SeriDataViewerUtils from "./SeriDataViewerUtils";
+import { ETargetChartData } from "./data";
+import SeriDataMapBoxMap from "./SeriDataMapBoxMap";
 
 export default function SeriDataViewer() {
+  const { t } = useTranslation();
+
   const [selectedSeri, setSelectedSeri] = useState<ISeriExposedSimple | null>(
     null
   );
@@ -70,7 +69,6 @@ export default function SeriDataViewer() {
   const [hasPermission, setHasPermission] = useState<boolean>(true);
 
   const socketContext = useSocketContext();
-  const { t } = useTranslation();
 
   const scrollTo = useDynamicScroll();
 
@@ -190,13 +188,10 @@ export default function SeriDataViewer() {
           const resError = error as IRequestError;
           switch (resError.code) {
             case EErrorCode.NO_PERMISSION: {
-              toast.error(
-                "You have no permission. Contact admin or select other seri.",
-                {
-                  autoClose: false,
-                  position: "top-right",
-                }
-              );
+              toast.error(t("error.request.no-seri-access", { seri: seri }), {
+                autoClose: false,
+                position: "top-right",
+              });
               setHasPermission(false);
               break;
             }
@@ -274,8 +269,23 @@ export default function SeriDataViewer() {
     }
   };
 
+  const durationText = useMemo(() => {
+    let text = "";
+    if (selectedDuration.from != null) {
+      text += format(new Date(selectedDuration.from), EDateFormat.FULL_DATE);
+    }
+    text += " - ";
+    if (selectedDuration.to != null) {
+      text += format(new Date(selectedDuration.to), EDateFormat.FULL_DATE);
+    } else {
+      text += t("common.other.now");
+    }
+    return text;
+  }, [selectedDuration.from, selectedDuration.to, t]);
+
   return (
     <Main>
+      {/* Header */}
       <Stack
         direction={"row"}
         component="section"
@@ -290,7 +300,7 @@ export default function SeriDataViewer() {
         }}
         gap={2}
       >
-        <Box sx={{ width: "250px" }}>
+        <Box sx={{ width: ["200px", "250px"] }}>
           <SeriSearch
             onChange={onSelectedSeriChanged}
             sx={{ height: "20px" }}
@@ -305,31 +315,46 @@ export default function SeriDataViewer() {
         </Stack>
         <Stack
           direction={"column"}
-          gap={1}
-          sx={{ flex: 1, alignItems: "center", justifyItems: "center" }}
+          sx={{
+            flex: 1,
+            alignItems: "center",
+            justifyItems: "center",
+            justifyContent: "center",
+          }}
         >
-          {/* <span>{t("page.seri-data-viewer.main.seri")}:</span> */}
-          <Box>
+          <Typography
+            variant="h5"
+            fontWeight="bold"
+            color="primary"
+            gutterBottom
+            fontSize={selectedSeri ? "1.5em" : "1.1em"}
+            margin={0}
+            padding={0}
+          >
             {selectedSeri
               ? selectedSeri.value
               : t("page.seri-data-viewer.main.select-seri")}
-          </Box>
-          <Box>{`${
-            selectedDuration.from
-              ? format(new Date(selectedDuration.from), EDateFormat.FULL_DATE)
-              : t("page.seri-data-viewer.main.past")
-          } ~ ${
-            selectedDuration.to
-              ? format(new Date(selectedDuration.to), EDateFormat.FULL_DATE)
-              : t("page.seri-data-viewer.main.current")
-          }`}</Box>
+          </Typography>
+
+          <Typography
+            fontWeight="bold"
+            color={"#333333"}
+            sx={{ display: ["none", "none", "block"] }}
+          >
+            {durationText}
+          </Typography>
         </Stack>
         <Stack
           direction={"row"}
           sx={{ ml: "auto", alignItems: "center" }}
           gap={0.5}
         >
-          <Tooltip title={t("page.seri-data-viewer.main.move-to-table")}>
+          <Tooltip
+            title={t("page.seri-data-viewer.main.move-to-table")}
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
+          >
             <IconButton
               color="secondary"
               onClick={() => scrollTo("#seri-table")}
@@ -337,7 +362,12 @@ export default function SeriDataViewer() {
               <DatasetOutlined />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t("page.seri-data-viewer.main.move-to-line-chart")}>
+          <Tooltip
+            title={t("page.seri-data-viewer.main.move-to-line-chart")}
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
+          >
             <IconButton color="primary" onClick={() => scrollTo("#seri-chart")}>
               <ShowChartOutlined />
             </IconButton>
@@ -346,6 +376,9 @@ export default function SeriDataViewer() {
             seriValue={selectedSeri?.value}
             color="info"
             disabled={selectedSeri == null || !hasPermission}
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
           />
           <SharePageButton
             target={ENavigationPage.SERI_DATA_VIEWER}
@@ -355,24 +388,66 @@ export default function SeriDataViewer() {
               targetChartData
             )}
             color="success"
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
+          />
+          <SeriDataViewerUtils
+            downloadSeriDataProps={{
+              hasPermission: hasPermission,
+              selectedSeri: selectedSeri,
+            }}
+            sharePageProps={{
+              selectedDuration: selectedDuration,
+              selectedSeri: selectedSeri,
+              targetChartData: targetChartData,
+            }}
+            color="secondary"
+            sx={{
+              display: ["block", "block", "none", "none"],
+            }}
           />
         </Stack>
       </Stack>
+      {/* Content */}
       <Stack
         direction={"row"}
         gap={1}
-        sx={{ height: "500px" }}
+        sx={{
+          height: ["unset", "unset", "500px"],
+          display: ["block", "block", "flex"],
+        }}
         id={"seri-table"}
       >
-        <Box boxShadow={1} sx={{ flex: 1, width: 0, position: "relative" }}>
+        <Box
+          boxShadow={1}
+          sx={{
+            position: "relative",
+            height: ["500px", "500px", "unset"],
+            width: ["100%", "100%", "60%"],
+            maxWidth: ["unset", "unset", "800px"],
+          }}
+        >
           <SeriDataTable
             data={tableSeriData}
             onRowSelectionModelChange={onSelectedDataChange}
             loading={loading}
           />
         </Box>
-        <Box boxShadow={1} sx={{ width: "600px" }}>
-          <SeriDataMap
+        <Box
+          boxShadow={1}
+          sx={{
+            width: ["unset", "unset", "600px"],
+            height: ["500px", "500px", "unset"],
+            flex: 1,
+          }}
+        >
+          {/* <SeriDataMap
+            ref={mapRef}
+            seri={selectedSeri}
+            latestData={tableSeriData[0] ?? null}
+          /> */}
+          <SeriDataMapBoxMap
             ref={mapRef}
             seri={selectedSeri}
             latestData={tableSeriData[0] ?? null}

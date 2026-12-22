@@ -7,6 +7,8 @@ import {
   Popover,
   Stack,
   Tooltip,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import {
   DateTimePicker,
@@ -14,9 +16,11 @@ import {
   TimeIcon,
 } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { format } from "date-fns";
 import dayjs, { Dayjs } from "dayjs";
-import { forwardRef, useState } from "react";
+import { forwardRef, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { EDateFormat } from "../../data";
 
 export interface ISeriDurationPicked {
   from: number | null;
@@ -31,6 +35,9 @@ interface IProps extends IconButtonProps {
 const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
   (props, ref) => {
     const { duration, onChanged, ...rest } = props;
+
+    const { t } = useTranslation();
+
     const [from, setFrom] = useState<Dayjs | null>(
       duration.from ? dayjs(new Date(duration.from)) : null
     );
@@ -38,7 +45,6 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
       duration.to ? dayjs(new Date(duration.to)) : null
     );
 
-    const { t } = useTranslation();
     const [error, setError] = useState<string>("");
 
     const handleClose = () => {
@@ -76,7 +82,7 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
           });
         handleClose();
       } else {
-        setError(t("error.validate.from-large-than-to"));
+        setError(t("error.validation.from-large-than-to"));
       }
     };
 
@@ -89,9 +95,42 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
     const open = Boolean(anchorEl);
     const id = open ? "simple-popover" : undefined;
 
+    const theme = useTheme();
+    const isSmallScreen = useMediaQuery(theme.breakpoints.down(900));
+
+    const tooltipText = useMemo(() => {
+      let text = t("common.other.duration") + " ";
+      if (from != null) {
+        text += format(from.toDate(), EDateFormat.FULL_DATE);
+      }
+      text += " - ";
+      if (to != null) {
+        text += format(to.toDate(), EDateFormat.FULL_DATE);
+      } else {
+        text += t("common.other.now");
+      }
+      return text;
+    }, [from, t, to]);
+
     return (
       <>
-        <Tooltip title={t("page.seri-data-viewer.duration-picker.tooltip")}>
+        <Tooltip
+          title={tooltipText}
+          arrow
+          open={isSmallScreen && !open}
+          PopperProps={{
+            style: { zIndex: 1200 }, // Behind dialog
+            modifiers: [
+              {
+                name: "offset",
+                options: {
+                  offset: [0, -15],
+                },
+              },
+            ],
+          }}
+          placement={isSmallScreen ? "top" : "bottom"}
+        >
           <IconButton ref={ref} {...rest} onClick={handleClick}>
             <TimeIcon />
           </IconButton>
@@ -131,10 +170,12 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
                   />
                 </LocalizationProvider>
               </Stack>
-              {error && <p style={{ color: "red" }}>{error}</p>}
+              <Box sx={{ height: "30px", pt: "5px" }}>
+                {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
+              </Box>
             </Box>
             <Divider />
-            <Stack direction={"row"} sx={{ justifyContent: "end" }}>
+            <Stack direction={"row"} sx={{ justifyContent: "end", pt: 1 }}>
               <Button onClick={handleClose}>{t("common.button.close")}</Button>
               <Button onClick={reset}>{t("common.button.reset")}</Button>
               <Button onClick={apply} variant="contained">

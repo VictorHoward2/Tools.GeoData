@@ -73,11 +73,17 @@ const toTooltip = (
       break;
   }
   return (
-    `Thiết bị: ${yCate} (${i18n.t("common.constant.seri-data-prop." + prop)})` +
+    `${i18n.t("common.other.device")}: ${yCate} (${i18n.t(
+      "common.constant.seri-data-prop." + prop
+    )})` +
     "\n" +
-    `Giai đoạn: ${xCate} + ${duration} phút` +
+    `${i18n.t("common.other.duration")}: ${xCate} + ${duration} ${i18n.t(
+      "common.other.minute"
+    )}` +
     "\n" +
-    `${ope}: ${value} (${datum.length} dữ liệu)`
+    `${ope}: ${value.toFixed(2)} (${datum.length} ${i18n.t(
+      "common.other.data"
+    )})`
   );
 };
 

@@ -9,8 +9,25 @@ import {
   IconButton,
   Divider,
   Button,
+  ListItemIcon,
 } from "@mui/material";
-import { Menu as MenuIcon, ExpandLess, ExpandMore } from "@mui/icons-material";
+import {
+  Menu as MenuIcon,
+  ExpandLess,
+  ExpandMore,
+  Logout,
+  LocationOnOutlined,
+  TimelineOutlined,
+  StorageOutlined,
+  ManageAccountsOutlined,
+  WidgetsOutlined,
+  AccountCircleOutlined,
+  AddTaskOutlined,
+  BackupOutlined,
+  DeviceThermostatOutlined,
+  SettingsBackupRestoreOutlined,
+  InfoOutlined,
+} from "@mui/icons-material";
 import useRoute from "../../contexts/useRoute";
 import { ERoutePath } from "../../config/route";
 import { useTranslation } from "react-i18next";
@@ -26,58 +43,70 @@ interface MenuItem {
   children?: MenuItem[];
   role?: number;
   action?: string;
+  icon?: React.ReactNode;
 }
 
 const menuItems: MenuItem[] = [
   {
     title: "common.title.home",
     path: ERoutePath.HOME,
+    icon: <LocationOnOutlined sx={{ color: "text.warning" }} />,
   },
   {
     title: "common.title.seri-viewer",
     path: ERoutePath.SERI_VIEWER,
+    icon: <TimelineOutlined sx={{ color: "text.warning" }} />,
   },
   {
     title: "common.title.seri-heatmap-viewer",
     path: ERoutePath.SERI_HEATMAP_VIEWER,
+    icon: <StorageOutlined sx={{ color: "text.warning" }} />,
   },
   {
     title: "common.title.user-viewer",
     path: ERoutePath.USER_VIEWER,
+    icon: <AccountCircleOutlined sx={{ color: "text.warning" }} />,
   },
   {
     title: "common.title.management",
     role: EUserRole.ADMIN,
+    icon: <WidgetsOutlined sx={{ color: "text.warning" }} />,
     children: [
       {
         title: "common.title.manage-user",
         path: ERoutePath.MANAGE_USER,
+        icon: <ManageAccountsOutlined sx={{ color: "text.warning" }} />,
       },
       {
         title: "common.title.manage-seri",
         path: ERoutePath.MANAGE_SERI,
+        icon: <DeviceThermostatOutlined sx={{ color: "text.warning" }} />,
       },
       {
         title: "common.title.manage-account",
         path: ERoutePath.MANAGE_ACCOUNT_REQUEST,
+        icon: <AddTaskOutlined sx={{ color: "text.warning" }} />,
       },
       {
         title: "common.title.manage-backup",
         path: ERoutePath.MANAGE_BACKUP,
+        icon: <BackupOutlined sx={{ color: "text.warning" }} />,
       },
       {
         title: "common.title.manage-import",
         action: "import",
+        icon: <SettingsBackupRestoreOutlined sx={{ color: "text.warning" }} />,
       },
     ],
   },
 ];
 
 const Sidebar: React.FC = () => {
+  const { t } = useTranslation();
+
   const { config } = useRoute();
   const [openItems, setOpenItems] = useState<{ [key: string]: boolean }>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { t } = useTranslation();
   const { logout, user, isLogin } = useAuthContext();
   const importDialogRef = useRef<IImportDataDialogRef | null>(null);
 
@@ -155,6 +184,18 @@ const Sidebar: React.FC = () => {
                   fontWeight: config?.path === item.path ? "bold" : "normal",
                 }}
               >
+                {item.icon && (
+                  <ListItemIcon
+                    sx={{
+                      minWidth: "auto",
+                      mr: 1,
+                      pl: 1,
+                      fontSize: 24,
+                    }}
+                  >
+                    {item.icon}
+                  </ListItemIcon>
+                )}
                 <ListItemText sx={{ px: 1 }} primary={t(item.title)} />
                 {item.children ? (
                   openItems[item.title] ? (
@@ -189,7 +230,8 @@ const Sidebar: React.FC = () => {
       {isLogin && (
         <IconButton
           onClick={() => setDrawerOpen(true)}
-          sx={{ position: "absolute", top: 16, left: 16 }}
+          size="large"
+          color="primary"
         >
           <MenuIcon />
         </IconButton>
@@ -203,9 +245,38 @@ const Sidebar: React.FC = () => {
             sx: { backgroundColor: "transparent" },
           },
         }}
+        sx={{
+          ".MuiPaper-root": {
+            marginTop: "74px",
+            height: "calc(100vh - 74px)",
+          },
+        }}
       >
-        <List sx={{ p: 1, width: "200px" }}>
+        <List sx={{ p: 1, width: "250px" }}>
           {renderMenu(items)}
+
+          <Divider />
+
+          <Link
+            to={"/docs/huong-dan-su-dung.pdf"}
+            target="_blank"
+            style={{ textDecoration: "none" }}
+          >
+            <Button
+              fullWidth
+              sx={{
+                display: "flex",
+                justifyContent: "flex-start",
+                alignItems: "center",
+                my: 1
+              }}
+              startIcon={<InfoOutlined />}
+              color="primary"
+            >
+              {t("common.title.guide")}
+            </Button>
+          </Link>
+
           <Divider />
 
           <Button
@@ -215,7 +286,9 @@ const Sidebar: React.FC = () => {
               display: "flex",
               justifyContent: "flex-start",
               alignItems: "center",
+              mt: 1,
             }}
+            startIcon={<Logout />}
           >
             {t("common.title.logout")}
           </Button>

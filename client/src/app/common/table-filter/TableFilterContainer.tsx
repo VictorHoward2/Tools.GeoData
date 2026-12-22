@@ -50,8 +50,9 @@ export default function TableFilerContainer<Data extends IDataRow>({
       sx={{
         width: "100%",
         height: "100%",
-        minWidth: "600px",
+        minWidth: "min(600px, 90vw)",
         maxWidth: "90vw",
+        pb: 1
       }}
     >
       {conditions.map((condition, idx) => (

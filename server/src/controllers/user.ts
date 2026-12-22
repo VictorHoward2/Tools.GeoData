@@ -31,6 +31,11 @@ import { IAccountRequestDocument, IUserDocument } from "../db/model";
 import { SeriController } from "./seri";
 import mongoose from "mongoose";
 
+export interface IUserExposedShort
+  extends Pick<IUserDocument, "avatar" | "unit" | "fullname"> {
+  _id: string;
+}
+
 export interface IUserExposedSimple
   extends Pick<
     IUserDocument,
@@ -64,8 +69,8 @@ export interface IUserExposedDetail
   _id: string;
   createdAt: number;
   updatedAt: number;
-  createdBy: IUserExposedSimple | null;
-  updatedBy: IUserExposedSimple | null;
+  createdBy: IUserExposedShort | null;
+  updatedBy: IUserExposedShort | null;
 
   allowAllSeries: boolean;
 }
@@ -92,8 +97,8 @@ export interface IAccountRequestExposedDetail
   approvedAt: number | null;
   status: EUserAccountRequestStatus;
 
-  updatedBy: IUserExposedSimple | null;
-  approvedBy: IUserExposedSimple | null;
+  updatedBy: IUserExposedShort | null;
+  approvedBy: IUserExposedShort | null;
 }
 
 interface ILoginData {
@@ -141,19 +146,28 @@ export class UserController extends Controller {
     };
   }
 
+  public static toUserExposedShort(document: IUserDocument): IUserExposedShort {
+    return {
+      _id: document._id.toString(),
+      avatar: document.avatar,
+      fullname: document.fullname,
+      unit: document.unit,
+    };
+  }
+
   public static toUserExposedDetail(
     document: Omit<IUserDocument, "createdBy" | "updatedBy"> & {
       createdBy?: IUserDocument | null;
       updatedBy?: IUserDocument | null;
     }
   ): IUserExposedDetail {
-    let createdBy: IUserExposedSimple | null = null;
-    let updatedBy: IUserExposedSimple | null = null;
+    let createdBy: IUserExposedShort | null = null;
+    let updatedBy: IUserExposedShort | null = null;
     if (document.createdBy != null && document.populated("createdBy")) {
-      createdBy = UserController.toUserExposedSimple(document.createdBy);
+      createdBy = UserController.toUserExposedShort(document.createdBy);
     }
     if (document.updatedBy != null && document.populated("updatedBy")) {
-      updatedBy = UserController.toUserExposedSimple(document.updatedBy);
+      updatedBy = UserController.toUserExposedShort(document.updatedBy);
     }
 
     return {
@@ -198,13 +212,13 @@ export class UserController extends Controller {
       approvedBy?: IUserDocument | null;
     }
   ): IAccountRequestExposedDetail {
-    let updatedBy: IUserExposedSimple | null = null;
-    let approvedBy: IUserExposedSimple | null = null;
+    let updatedBy: IUserExposedShort | null = null;
+    let approvedBy: IUserExposedShort | null = null;
     if (document.updatedBy != null && document.populated("updatedBy")) {
-      updatedBy = UserController.toUserExposedSimple(document.updatedBy);
+      updatedBy = UserController.toUserExposedShort(document.updatedBy);
     }
     if (document.approvedBy != null && document.populated("approvedBy")) {
-      approvedBy = UserController.toUserExposedSimple(document.approvedBy);
+      approvedBy = UserController.toUserExposedShort(document.approvedBy);
     }
     return {
       _id: document._id.toString(),
@@ -556,7 +570,7 @@ export class UserController extends Controller {
     const password = assertPassword(body.password);
     const phone = assertPhone(body.phone);
     const role = assertRole(body.role);
-    const unit = body.unit ? assertString(body.avatar) : null;
+    const unit = body.unit ? assertString(body.unit) : null;
     return {
       avatar,
       email,

@@ -1,5 +1,6 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -7,6 +8,7 @@ import {
   DialogTitle,
   IconButton,
   IconButtonProps,
+  Stack,
   Tooltip,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -102,14 +104,20 @@ const downloadCSV = (data: ISeriDataExposed[], seriValue: string) => {
 
 interface IProps extends IconButtonProps {
   seriValue?: string | null;
+  hideTooltip?: boolean;
 }
 
-const DownloadSeriDataButton = forwardRef<HTMLButtonElement, IProps>(
+export interface IDownloadSeriDataButtonRef {
+  openDialog: () => void;
+}
+
+const DownloadSeriDataButton = forwardRef<IDownloadSeriDataButtonRef, IProps>(
   (props, ref) => {
-    const { seriValue, ...rest } = props;
+    const { seriValue, hideTooltip, ...rest } = props;
+
+    const { t } = useTranslation();
 
     const [open, setOpen] = useState(false);
-    const { t } = useTranslation();
     const [from, setFrom] = useState<Dayjs>(
       roundToMinute(dayjs().startOf("day"))
     );
@@ -134,27 +142,38 @@ const DownloadSeriDataButton = forwardRef<HTMLButtonElement, IProps>(
             downloadCSV(data, seriValue);
           });
       } else {
-        setError(t("error.validate.from-large-than-to"));
+        setError(t("error.validation.from-large-than-to"));
       }
     };
 
     const openDialog = () => {
+      if (open) return;
+
       setFrom(roundToMinute(dayjs().startOf("day")));
       setTo(roundToMinute(dayjs().endOf("day")));
       setError("");
       setOpen(true);
     };
 
+    useImperativeHandle(ref, () => ({
+      openDialog: openDialog,
+    }));
+
     return (
       <>
-        <Tooltip title="Tải xuống dữ liệu thiết bị">
-          <IconButton ref={ref} {...rest} onClick={openDialog}>
+        <Tooltip
+          title={t("common.component.download-seri-data.download-tooltip")}
+          hidden={hideTooltip}
+        >
+          <IconButton {...rest} onClick={openDialog}>
             <Download />
           </IconButton>
         </Tooltip>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <Dialog open={open} onClose={() => setOpen(false)}>
-            <DialogTitle>Chọn khoảng thời gian</DialogTitle>
+          <Dialog open={open} onClose={() => setOpen(false)} keepMounted>
+            <DialogTitle>
+              {t("common.component.download-seri-data.duration-select")}
+            </DialogTitle>
             <DialogContent
               sx={{
                 "&.MuiDialogContent-root": {
@@ -162,29 +181,39 @@ const DownloadSeriDataButton = forwardRef<HTMLButtonElement, IProps>(
                 },
               }}
             >
-              <DateTimePicker
-                label="From"
-                value={from}
-                onChange={(newValue) =>
-                  newValue && setFrom(roundToMinute(newValue))
-                }
-                ampm={false}
-                format="YYYY/MM/DD HH:mm"
-              />
-              <DateTimePicker
-                label="To"
-                value={to}
-                onChange={(newValue) =>
-                  newValue && setTo(roundToMinute(newValue))
-                }
-                ampm={false}
-                format="YYYY/MM/DD HH:mm"
-              />
-              {error && <p style={{ color: "red" }}>{error}</p>}
+              <Stack direction={"row"} gap={0.5}>
+                <DateTimePicker
+                  label={t("common.component.download-seri-data.from")}
+                  value={from}
+                  onChange={(newValue) =>
+                    newValue && setFrom(roundToMinute(newValue))
+                  }
+                  ampm={false}
+                  format="YYYY/MM/DD HH:mm"
+                />
+                <DateTimePicker
+                  label={t("common.component.download-seri-data.to")}
+                  value={to}
+                  onChange={(newValue) =>
+                    newValue && setTo(roundToMinute(newValue))
+                  }
+                  ampm={false}
+                  format="YYYY/MM/DD HH:mm"
+                />
+              </Stack>
+              <Box sx={{ height: "30px", pt: "5px" }}>
+                {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
+              </Box>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setOpen(false)} color="secondary">
-                Hủy
+              <Button
+                onClick={() => {
+                  setOpen(false);
+                  console.log(open);
+                }}
+                color="secondary"
+              >
+                {t("common.button.cancel")}
               </Button>
               <Button
                 onClick={handleConfirm}
@@ -192,7 +221,7 @@ const DownloadSeriDataButton = forwardRef<HTMLButtonElement, IProps>(
                 disabled={!seriValue}
                 variant="contained"
               >
-                Xác nhận
+                {t("common.button.confirm")}
               </Button>
             </DialogActions>
           </Dialog>

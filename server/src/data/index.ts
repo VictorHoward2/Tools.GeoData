@@ -50,6 +50,8 @@ export {
   assertPhone,
   isValidEmail,
   isValidPhone,
+  assertDayMonthYearString,
+  assertHHMMSSString,
 } from "./validate";
 export {
   IActivated,
@@ -77,4 +79,5 @@ export {
   SOCKET_CHANNEL,
   ESocketEventServer,
   ESocketEventClient,
+  IWorkerEventOptions,
 } from "./worker-event";

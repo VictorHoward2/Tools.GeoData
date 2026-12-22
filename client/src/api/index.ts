@@ -259,7 +259,7 @@ export const fetcher: IAxiosAPI = {
     password: string,
     options?: IAxiosExtraConfigOptions
   ): IResponseData<IUserExposedSimple> => {
-    const url = EApiEndpoint.USERS_USER.replace(":userId", userId);
+    const url = EApiEndpoint.USERS_USER_PASSWORD.replace(":userId", userId);
     return axiosInstance.put(
       url,
       { password },

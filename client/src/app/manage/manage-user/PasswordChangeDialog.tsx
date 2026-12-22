@@ -47,11 +47,11 @@ const validationRegisterSchema = Yup.object({
 
 const ChangePasswordDialog = forwardRef<IChangePasswordDialogRef, IProps>(
   ({ onUpdated, forceLogout, auth }, ref) => {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [checked, setChecked] = useState(false);
     const userIdRef = useRef<string | null>(null);
-
-    const { t } = useTranslation();
 
     const formik = useFormik({
       initialValues: {

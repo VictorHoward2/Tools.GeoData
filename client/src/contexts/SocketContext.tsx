@@ -54,31 +54,42 @@ export default function SocketContextProvider({
       return;
     }
 
+    let timeout: NodeJS.Timeout | null = null;
+
     if (connected) {
       if (toast.isActive(CONNECT_STATUS_TOAST_ID_DISCONNECTED)) {
         toast.dismiss(CONNECT_STATUS_TOAST_ID_DISCONNECTED);
       }
       if (!toast.isActive(CONNECT_STATUS_TOAST_ID_CONNECTED)) {
-        toast(t("common.message.app.socket-connected"), {
-          toastId: CONNECT_STATUS_TOAST_ID_CONNECTED,
-          type: "info",
-          autoClose: 5000,
-          position: "bottom-left",
-        });
+        // toast(t("common.message.app.socket-connected"), {
+        //   toastId: CONNECT_STATUS_TOAST_ID_CONNECTED,
+        //   type: "info",
+        //   autoClose: 5000,
+        //   position: "bottom-left",
+        //   hideProgressBar: true,
+        // });
       }
     } else {
       if (toast.isActive(CONNECT_STATUS_TOAST_ID_CONNECTED)) {
         toast.dismiss(CONNECT_STATUS_TOAST_ID_CONNECTED);
       }
       if (!toast.isActive(CONNECT_STATUS_TOAST_ID_DISCONNECTED)) {
-        toast(t("common.message.app.socket-disconnected"), {
-          toastId: CONNECT_STATUS_TOAST_ID_DISCONNECTED,
-          type: "error",
-          autoClose: false,
-          position: "bottom-left",
-        });
+        timeout = setTimeout(() => {
+          toast(t("common.message.app.socket-disconnected"), {
+            toastId: CONNECT_STATUS_TOAST_ID_DISCONNECTED,
+            type: "error",
+            autoClose: false,
+            position: "bottom-left",
+            hideProgressBar: true,
+          });
+        }, 5000);
       }
     }
+    return () => {
+      if (timeout != null) {
+        clearTimeout(timeout);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connected]);
 
@@ -92,6 +103,7 @@ export default function SocketContextProvider({
           type: "error",
           autoClose: false,
           position: "bottom-left",
+          hideProgressBar: true,
         });
       }
     }, 1000);

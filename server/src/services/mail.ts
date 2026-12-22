@@ -3,7 +3,6 @@ import { ENV } from "../config/env";
 import SMTPTransport from "nodemailer/lib/smtp-transport";
 import Mail from "nodemailer/lib/mailer";
 import ejs from "ejs";
-import path from "path";
 import { LoggerService } from "./logger";
 import {
   IAccountRequestDocument,
@@ -13,6 +12,8 @@ import {
 import { IAccountRequest } from "../data";
 import { packageJson } from "../config";
 import { readFileSync } from "fs";
+import { resolvePath, serializeError } from "../utils";
+import fs from "fs";
 
 const {
   NODE_MAILER_ALIAS,
@@ -59,7 +60,9 @@ export class MailService {
         ...mailerOptions,
       });
     } catch (err) {
-      LoggerService.instance.error("Mail transport failed", err);
+      LoggerService.instance.error(
+        "Mail transport failed" + serializeError(err)
+      );
     } finally {
       return result;
     }
@@ -72,13 +75,19 @@ export class MailService {
     const { data, name } = options;
     let result: string | undefined = undefined;
     try {
-      const template = readFileSync(
-        path.join(process.cwd(), "views", name + ".ejs"),
-        { encoding: "utf-8" }
-      );
-      result = ejs.render(template, data);
+      const viewFilePath = resolvePath("views", name + ".ejs");
+      if (!fs.existsSync(viewFilePath)) {
+        LoggerService.instance.error(
+          "Template render failed: " + "No view file at path " + viewFilePath
+        );
+      } else {
+        const template = readFileSync(viewFilePath, { encoding: "utf-8" });
+        result = ejs.render(template, data);
+      }
     } catch (error) {
-      LoggerService.instance.error("Template render failed", error);
+      LoggerService.instance.error(
+        "Template render failed" + serializeError(error)
+      );
     } finally {
       return result;
     }
@@ -102,7 +111,16 @@ export class MailServiceHandler {
    * @param request
    */
   async accountApproved(request: IAccountRequestDocument) {
-    request;
+    return this.mail.sendMail(
+      {
+        data: request as any,
+        name: "account-request-approved",
+      },
+      {
+        to: request.email,
+        subject: `(${packageJson.name}) Tài khoản của bạn đã được phê duyệt`,
+      }
+    );
   }
 
   /**
@@ -110,9 +128,20 @@ export class MailServiceHandler {
    * Send an email to target user.
    * @param user
    */
-  async accountCreated(document: IUserDocument, origin: IAccountRequest) {
-    document;
-    origin;
+  async accountCreated(user: IUserDocument, origin: IAccountRequest) {
+    return this.mail.sendMail(
+      {
+        data: {
+          ...origin,
+          createdAt: user.createdAt,
+        },
+        name: "account-created",
+      },
+      {
+        to: origin.email,
+        subject: `(${packageJson.name}) Tài khoản của bạn đã được tạo`,
+      }
+    );
   }
 
   /**
@@ -120,7 +149,7 @@ export class MailServiceHandler {
    * Notify all admins
    */
   async applicationStarted() {
-    ADMIN_MAILS.forEach((email) => {
+    return ADMIN_MAILS.forEach((email) => {
       this.mail.sendMail(
         {
           data: {
@@ -138,12 +167,28 @@ export class MailServiceHandler {
   }
 
   /**
-   * When application stop unexpected due to error,
+   * When cluster worker stop unexpected due to error,
    * Notify all admins
    * @param error
    */
-  async applicationError(error: any) {
-    error;
+  async clusterWorkerExitError(pid: number, code: any, signal: any) {
+    return ADMIN_MAILS.forEach((email) => {
+      this.mail.sendMail(
+        {
+          data: {
+            pid,
+            code,
+            signal,
+            timestamp: new Date().toISOString(),
+          },
+          name: "cluster-worker-exit-error",
+        },
+        {
+          to: email,
+          subject: `(${packageJson.name}) An unexpected error occurred while application is running`,
+        }
+      );
+    });
   }
 
   /**

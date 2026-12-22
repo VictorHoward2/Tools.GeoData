@@ -6,4 +6,6 @@ export {
   IDataSynchOptions,
   IDataSynchProcessEvent,
 } from "./data-synch";
-export { getWorker, getWorkers } from "./cluster";
+export { getWorker, getWorkers, ClusterUtils, clusterUtils } from "./cluster";
+export { serializeError } from "./serialize-error";
+export { resolvePath } from "./path";

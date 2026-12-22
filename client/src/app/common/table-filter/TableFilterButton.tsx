@@ -145,10 +145,14 @@ export default function TableFilterButton<Data extends IDataRow>({
         onClose={handleClose}
         anchorOrigin={{
           vertical: "bottom",
-          horizontal: "left",
+          horizontal: "right",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "right",
         }}
       >
-        <Stack direction={"column"} sx={{ maxHeight: "50vh", p: 1 }}>
+        <Stack direction={"column"} sx={{ maxHeight: "60vh", p: 1 }}>
           <Stack direction={"row"} sx={{ justifyContent: "end" }}>
             <Button
               color="secondary"

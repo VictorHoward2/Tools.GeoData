@@ -65,6 +65,7 @@ const CHUNK_SIZE = 2048;
 
 const ImportDataDialog = forwardRef<IImportDataDialogRef, IProps>((_, ref) => {
   const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
 
   const [fileName, setFileName] = useState<string | null>(null);
@@ -256,16 +257,26 @@ const ImportDataDialog = forwardRef<IImportDataDialogRef, IProps>((_, ref) => {
       <DialogTitle>{t("page.import-data-dialog.title")}</DialogTitle>
       <DialogContent
         sx={{
-          width: "500px",
+          width: "600px",
           height: "500px",
-          maxWidth: "90vw",
+          maxWidth: ["83vw", "90vw"],
           maxHeight: "90vh",
           overflowY: "auto",
           overflowX: "hidden",
         }}
       >
         {/* Buttons */}
-        <Stack direction={"row"} justifyContent={"space-between"}>
+        <Stack
+          direction={"row"}
+          justifyContent={"space-between"}
+          sx={{
+            pt: 0,
+            position: "sticky",
+            top: 0,
+            zIndex: 10,
+            backgroundColor: "white",
+          }}
+        >
           <Button
             disabled={activeStep === 0 || isUploading}
             onClick={() => setActiveStep(0)}
@@ -298,12 +309,11 @@ const ImportDataDialog = forwardRef<IImportDataDialogRef, IProps>((_, ref) => {
             {/* Upload range */}
             <Box
               textAlign="center"
-              p={3}
+              p={[1.5, 2, 3]}
               border={1}
               borderRadius={2}
               borderColor="grey.400"
               sx={{
-                height: "60px",
                 display: activeStep === 0 ? "block" : "none",
               }}
             >
@@ -317,19 +327,23 @@ const ImportDataDialog = forwardRef<IImportDataDialogRef, IProps>((_, ref) => {
                   {t("page.import-data-dialog.upload-csv")}
                 </Button>
               </div>
-              {fileName && (
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  mt={0}
-                >
-                  <Typography mr={2}>{fileName}</Typography>
-                  <IconButton onClick={handleRemoveFile} color="error">
-                    <Delete />
-                  </IconButton>
-                </Box>
-              )}
+              <Box
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                mt={0}
+                minHeight={"30px"}
+              >
+                {fileName && (
+                  <>
+                    {" "}
+                    <Typography mr={2}>{fileName}</Typography>
+                    <IconButton onClick={handleRemoveFile} color="error">
+                      <Delete />
+                    </IconButton>
+                  </>
+                )}
+              </Box>
             </Box>
             {/* Type */}
             <FormControl
@@ -506,72 +520,78 @@ const ImportDataDialog = forwardRef<IImportDataDialogRef, IProps>((_, ref) => {
             </FormGroup>
           )}
 
-          <Divider />
           {/* Upload Result */}
           {activeStep === 1 && (
-            <Box sx={{ py: 1 }}>
-              <Typography sx={{ fontWeight: "700" }}>
-                {" "}
-                {t("page.import-data-dialog.result")}
-              </Typography>
-              <Stack direction={"column"}>
-                <DataRow
-                  header={t("page.import-data-dialog.error")}
-                  data={analyze.error}
-                  unit={t("common.unit.row")}
-                  headerWidth={120}
-                  dataWidth={30}
-                />
-                <DataRow
-                  header={t("page.import-data-dialog.rejected")}
-                  data={analyze.reject}
-                  unit={t("common.unit.row")}
-                  headerWidth={120}
-                  dataWidth={30}
-                />
-                <DataRow
-                  header={t("page.import-data-dialog.inserted")}
-                  data={analyze.insert}
-                  unit={t("common.unit.row")}
-                  headerWidth={120}
-                  dataWidth={30}
-                />
-                <DataRow
-                  header={t("page.import-data-dialog.updated")}
-                  data={analyze.update}
-                  unit={t("common.unit.row")}
-                  headerWidth={120}
-                  dataWidth={30}
-                />
-                <DataRow
-                  header={t("page.import-data-dialog.deleted")}
-                  data={analyze.delete}
-                  unit={t("common.unit.row")}
-                  headerWidth={120}
-                  dataWidth={30}
-                />
-              </Stack>
-            </Box>
+            <>
+              <Divider />
+              <Box sx={{ py: 1 }}>
+                <Typography sx={{ fontWeight: "700" }}>
+                  {" "}
+                  {t("page.import-data-dialog.result")}
+                </Typography>
+                <Stack direction={"column"}>
+                  <DataRow
+                    header={t("page.import-data-dialog.error")}
+                    data={analyze.error}
+                    unit={t("common.unit.row")}
+                    headerWidth={120}
+                    dataWidth={30}
+                  />
+                  <DataRow
+                    header={t("page.import-data-dialog.rejected")}
+                    data={analyze.reject}
+                    unit={t("common.unit.row")}
+                    headerWidth={120}
+                    dataWidth={30}
+                  />
+                  <DataRow
+                    header={t("page.import-data-dialog.inserted")}
+                    data={analyze.insert}
+                    unit={t("common.unit.row")}
+                    headerWidth={120}
+                    dataWidth={30}
+                  />
+                  <DataRow
+                    header={t("page.import-data-dialog.updated")}
+                    data={analyze.update}
+                    unit={t("common.unit.row")}
+                    headerWidth={120}
+                    dataWidth={30}
+                  />
+                  <DataRow
+                    header={t("page.import-data-dialog.deleted")}
+                    data={analyze.delete}
+                    unit={t("common.unit.row")}
+                    headerWidth={120}
+                    dataWidth={30}
+                  />
+                </Stack>
+              </Box>
+            </>
           )}
         </Stack>
-        <Divider />
         {activeStep === 1 && (
-          <Stack sx={{ mt: 2 }}>
-            <Button
-              fullWidth
-              variant="contained"
-              color={isUploading ? "error" : "info"}
-              onClick={() => {
-                if (isUploading) {
-                  cancelRef.current = true;
-                } else {
-                  upload();
-                }
-              }}
-            >
-              {isUploading ? t("common.button.stop") : t("common.button.start")}
-            </Button>
-          </Stack>
+          <>
+            <Divider />
+            <Stack sx={{ mt: 2 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                color={isUploading ? "error" : "info"}
+                onClick={() => {
+                  if (isUploading) {
+                    cancelRef.current = true;
+                  } else {
+                    upload();
+                  }
+                }}
+              >
+                {isUploading
+                  ? t("common.button.stop")
+                  : t("common.button.start")}
+              </Button>
+            </Stack>
+          </>
         )}
       </DialogContent>
       <DialogActions>

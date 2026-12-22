@@ -20,13 +20,17 @@ export default defineConfig({
     outDir: "../server/web",
   },
   server: {
-    https: {
-      /**
-       * Todo: Use your certificate
-       */
-      key: fs.readFileSync("local.svg-2m.com-key.pem"),
-      cert: fs.readFileSync("local.svg-2m.com.pem"),
-    },
+    https:
+      fs.existsSync("local.svg-2m.com-key.pem") &&
+      fs.existsSync("local.svg-2m.com.pem")
+        ? {
+            /**
+             * Todo: Use your certificate
+             */
+            key: fs.readFileSync("local.svg-2m.com-key.pem"),
+            cert: fs.readFileSync("local.svg-2m.com.pem"),
+          }
+        : undefined,
     host: "local.svg-2m.com",
     port: 5173,
   },

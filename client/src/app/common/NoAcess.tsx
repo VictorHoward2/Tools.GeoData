@@ -1,12 +1,15 @@
+import { useTranslation } from "react-i18next";
 import "../../styles/NoAccess.scss";
 
 export default function NoAccess() {
+  const { t } = useTranslation();
+
   return (
     <div id="noaccess">
       <div className="lock"></div>
       <div className="message">
-        <h1>Bạn hiện không có quyền truy cập</h1>
-        <p>Vui lòng liên hệ với quản trị viên nếu đây là một lỗi.</p>
+        <h1>{t("common.component.no-access.title")}</h1>
+        <p>{t("common.component.no-access.content")}</p>
       </div>
     </div>
   );

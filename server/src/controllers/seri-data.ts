@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import {
+  assertDayMonthYearString,
+  assertHHMMSSString,
   assertLatitude,
   assertLongitude,
   assertNumber,
@@ -7,6 +9,7 @@ import {
   assertSeriValue,
   assertString,
   AuthorizationError,
+  EDateFormat,
   EInternalErrorCode,
   ESocketEventServer,
   EUserRole,
@@ -25,9 +28,12 @@ import {
   userServiceInstance,
 } from "../services";
 import { Controller } from "./controller";
+import { parse } from "date-fns";
 
 type IRegisterSeriData = {
   [key in keyof ISeriData]?: string;
+} & {
+  date?: string;
 };
 
 type ISeriDataListQuery = {
@@ -100,7 +106,8 @@ export class SeriDataController extends Controller {
     const longitude = assertLongitude(query.longitude);
     const mode = assertNumber(query.mode);
     const neutron = assertNumber(query.neutron);
-    const time = assertString(query.time);
+    const date = assertDayMonthYearString(query.date);
+    const time = assertHHMMSSString(query.time);
     const seri = assertSeriValue(query.seri);
 
     return {
@@ -114,7 +121,7 @@ export class SeriDataController extends Controller {
       mode: mode,
       neutron: neutron,
       seri: seri,
-      time: new Date(time),
+      time: parse(`${date} ${time}`, EDateFormat.FULL_DATE_VN, new Date()),
     };
   }
   public async registerData(

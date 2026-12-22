@@ -229,7 +229,7 @@ axiosInstance.interceptors.response.use(
      */
     updateLoadingContext(-1, response.config.extraOptions?.loading);
 
-    const contentType = response.headers["content-type"] ?? "";
+    const contentType = String(response.headers["content-type"] ?? "");
     // Update auth context
     if (contentType.startsWith("application/json")) {
       const data = response.data?.data;

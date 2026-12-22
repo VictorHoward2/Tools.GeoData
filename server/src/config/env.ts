@@ -1,10 +1,10 @@
-import path from "path";
-import { readFileContent } from "../utils/file";
 require("dotenv").config();
+import { readFileContent } from "../utils/file";
 import os from "os";
+import { resolvePath } from "../utils";
 
 const defaultPath = (subFolder: string, fileName: string) => {
-  return path.join(process.cwd(), subFolder, fileName);
+  return resolvePath(subFolder, fileName);
 };
 
 const JWT_PRIVATE_PATH = (process.env.JWT_PRIVATE_PATH ||
@@ -20,15 +20,16 @@ const SSL_KEY_PATH = (process.env.SSL_KEY_PATH ||
 
 export const ENV = {
   // Server config
-  API_PORT: +(process.env.API_PORT || 3000) as number,
-  SOCKET_PORT: +(process.env.SOCKET_PORT || 3001) as number,
+  API_PORT: +(process.env.API_PORT || 443) as number,
+  SVG_DATA_API_PORT: +(process.env.SVG_DATA_API_PORT || 8080) as number,
   CORS_ORIGIN: (process.env.CORS_ORIGIN || "*").split(",") as string[],
   MAX_INSTANCE: Math.min(
     +(process.env.MAX_INSTANCE || Number.MAX_SAFE_INTEGER),
     os.cpus().length
   ) as number,
-  LOG_FOLDER_PATH:
-    process.env.LOG_FOLDER_PATH || path.join(process.cwd(), "logs"),
+  LOG_FOLDER_PATH: process.env.LOG_FOLDER_PATH || resolvePath("logs"),
+  SUB_LOG_FOLDER: process.env.SUB_LOG_FOLDER || "default",
+
   CALL_INIT_DB: process.env.CALL_INIT_DB === "true",
 
   // Database config
@@ -45,22 +46,27 @@ export const ENV = {
   SSL_KEY_PATH,
   SSL_KEY_KEY: readFileContent(SSL_KEY_PATH),
 
-  BCRYPT_SALT_ROUNDS: +(process.env.PORT || 10) as number,
+  BCRYPT_SALT_ROUNDS: +(process.env.BCRYPT_SALT_ROUNDS || 10) as number,
   NODE_ENV:
     process.env.NODE_ENV === "development" ? "development" : "production",
 
   // Mailer
-  NODE_MAILER_SERVICE: process.env.NODE_MAILER_SERVICE ?? "",
-  NODE_MAILER_CONFIG_HOST: process.env.NODE_MAILER_CONFIG_HOST ?? "",
-  NODE_MAILER_CONFIG_PORT: +(process.env.NODE_MAILER_CONFIG_PORT ?? 3000),
-  NODE_MAILER_ALIAS: process.env.NODE_MAILER_ALIAS ?? "",
-  NODE_MAILER_PASSWORD: process.env.NODE_MAILER_PASSWORD ?? "",
-  NODE_MAILER_SENDER: process.env.NODE_MAILER_SENDER ?? "",
-  ADMIN_MAILS: (process.env.ADMIN_MAILS ?? "").split(","),
+  NODE_MAILER_SERVICE: process.env.NODE_MAILER_SERVICE || "",
+  NODE_MAILER_CONFIG_HOST: process.env.NODE_MAILER_CONFIG_HOST || "",
+  NODE_MAILER_CONFIG_PORT: +(process.env.NODE_MAILER_CONFIG_PORT || 3000),
+  NODE_MAILER_ALIAS: process.env.NODE_MAILER_ALIAS || "",
+  NODE_MAILER_PASSWORD: process.env.NODE_MAILER_PASSWORD || "",
+  NODE_MAILER_SENDER: process.env.NODE_MAILER_SENDER || "",
+  ADMIN_MAILS: (process.env.ADMIN_MAILS || "").split(","),
 
   // Backup
   SESSION_ID: String(Date.now()),
   BACKUP_FOLDER_PATH: !process.env.BACKUP_FOLDER_PATH
-    ? path.join(process.cwd(), "SVG2M-Backup")
-    : path.join(process.cwd(), process.env.BACKUP_FOLDER_PATH!),
+    ? resolvePath("SVG2M-Backup")
+    : process.env.BACKUP_FOLDER_PATH!,
+
+  // TASKS
+  LATEST_DATE_UPDATE_INTERVAL: +(
+    process.env.LATEST_DATE_UPDATE_INTERVAL || 2000
+  ),
 } as const;

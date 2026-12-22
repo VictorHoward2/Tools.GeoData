@@ -29,3 +29,4 @@ export {
   RestoreService,
   restoreServiceInstance,
 } from "./restore";
+export { SeriDataLatestService } from "./seri-data-latest";

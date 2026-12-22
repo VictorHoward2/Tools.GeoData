@@ -40,6 +40,8 @@ import ReloadRequiredToast, {
 const TOAST_ID = "update.delete.remove.users";
 
 export default function ManageUser() {
+  const { t } = useTranslation();
+
   const [users, setUsers] = useState<IUserExposedDetail[]>([]);
 
   const editDialogRef = useRef<IUserDialogRef | null>(null);
@@ -54,7 +56,6 @@ export default function ManageUser() {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedRow, setSelectedRow] = useState<IUserTableRow | null>(null);
-  const { t } = useTranslation();
 
   const { addeds, removeds, updateds } = useSocketUserChange(users);
   useEffect(() => {

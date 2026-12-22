@@ -20,10 +20,10 @@ export interface IRemoveBackupDialogRef {
 
 const RemoveBackupDialog = forwardRef<IRemoveBackupDialogRef, IProps>(
   ({ onRemoved }, ref) => {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [checked, setChecked] = useState(true);
-
-    const { t } = useTranslation();
 
     useImperativeHandle(ref, () => ({
       openDialog: () => {
@@ -54,15 +54,15 @@ const RemoveBackupDialog = forwardRef<IRemoveBackupDialogRef, IProps>(
                 onChange={(event) => setChecked(event.target.checked)}
               />
             }
-            label={t("page.manage-backup.remove-confirm-dialog.removeFile")}
+            label={t("page.manage-backup.remove-confirm-dialog.remove-file")}
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose} color="secondary">
-            Đóng
+            {t("common.button.cancel")}
           </Button>
           <Button onClick={handleRemove} color="primary" variant="contained">
-            {"Delete"}
+            {t("common.button.delete")}
           </Button>
         </DialogActions>
       </Dialog>

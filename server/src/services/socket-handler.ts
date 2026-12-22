@@ -1,7 +1,7 @@
 import { Server } from "socket.io";
 import { ESocketEventServer, IBackupDetail, SOCKET_CHANNEL } from "../data";
 import { ISeriDataExposed } from "../controllers";
-import { IUserExposedSimple } from "../controllers/user";
+import { IUserExposedShort } from "../controllers/user";
 
 /**
  * Handler for seri data jobs
@@ -53,7 +53,7 @@ export class SocketUserHandlerService extends SocketHandlerService {
       case ESocketEventServer.AN_USER_CHANGED: {
         this.server.to(SOCKET_CHANNEL.MANAGE_USER_ALL).emit(type, data);
         this.server
-          .to(SOCKET_CHANNEL.USER_ONE((data as IUserExposedSimple)._id))
+          .to(SOCKET_CHANNEL.USER_ONE((data as IUserExposedShort)._id))
           .emit(ESocketEventServer.SELF_USER_CHANGED, data);
         break;
       }

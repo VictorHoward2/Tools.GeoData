@@ -51,6 +51,7 @@ export enum EDateFormat {
   YEAR_MONTH_DAY_MINUS = "yyyy-MM-dd",
   HOUR_MINUTE_SECOND = "HH:mm:ss",
   FULL_DATE = "yyyy/MM/dd HH:mm:ss",
+  FULL_DATE_REVERSE = "HH:mm:ss dd/MM/yyyy",
 }
 
 export const SOCKET_CHANNEL = {

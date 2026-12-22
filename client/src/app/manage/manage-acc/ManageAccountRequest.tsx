@@ -22,9 +22,10 @@ import i18n from "../../../config/i18n";
 const TOAST_ID = "update.delete.remove.users";
 
 export default function ManageUser() {
+  const { t } = useTranslation();
+
   const [requests, setRequests] = useState<IAccountRequestExposedDetail[]>([]);
   const confirmRemoveDialogRef = useRef<IConfirmDialogRef | null>(null);
-  const { t } = useTranslation();
 
   const auth = useAuthContext();
   const [loading, setLoading] = useState<boolean>(false);

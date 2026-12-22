@@ -39,6 +39,7 @@ import { SocketWorkerService } from "./socket-worker";
 import { BackupController } from "../controllers";
 import { ISeriDocOrFlat, seriDataServiceInstance } from "./seri-data";
 import { SeriService } from "./seri";
+import { serializeError } from "../utils";
 
 export interface ISeriBackupRow
   extends Pick<ISeriDocument, "value" | "unit" | "phone"> {}
@@ -772,11 +773,12 @@ export class BackupService {
             }
           }
         } catch (error) {
-          logger.error("Can not schedule a backup", error);
+          console.log(error);
+          logger.error("Can not schedule a backup", serializeError(error));
         }
       }
     } catch (error) {
-      logger.error("Can not schedule backups", error);
+      logger.error("Can not schedule backups", serializeError(error));
     }
 
     // Always create for next 1 day backups

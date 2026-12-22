@@ -11,7 +11,7 @@ export const ROUTES = {
   REQUESTS: "/requests",
   REQUESTS_REQUEST: "/requests/:requestId",
 
-  NEW_DATA: "/new-data",
+  NEW_DATA: "/data",
   SERIES_SERI_DATA: "/series/:seri/data",
   SERIES_DATA_LATEST: "/series/data/latest",
   SERIES_DATA: "/series/data",

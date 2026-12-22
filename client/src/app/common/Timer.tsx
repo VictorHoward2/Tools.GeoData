@@ -1,25 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Typography } from "@mui/material";
+import { format } from "date-fns";
+import { EDateFormat } from "../../data";
 
 const Timer: React.FC = () => {
   const [currentTime, setCurrentTime] = useState<string>("");
 
   const formatTime = (date: Date): string => {
-    const options: Intl.DateTimeFormatOptions = {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      timeZone: "Asia/Bangkok",
-      timeZoneName: "short",
-    };
-
-    // Format thành chuỗi theo locale
-    const formatted = new Intl.DateTimeFormat("en-US", options).format(date);
-    const [time, day] = formatted.split(", ");
-    return `${day} ${time} `;
+    return format(date, EDateFormat.FULL_DATE_REVERSE);
   };
 
   useEffect(() => {
@@ -28,10 +16,20 @@ const Timer: React.FC = () => {
       setCurrentTime(formatTime(now));
     }, 1000);
 
-    return () => clearInterval(intervalId); // Clear interval khi unmount
+    return () => clearInterval(intervalId);
   }, []);
 
-  return <Typography component="div">{currentTime}</Typography>;
+  return (
+    <Typography
+      component="div"
+      fontWeight={"bold"}
+      fontSize={"1.6em"}
+      color={"#333333"}
+      textAlign={"center"}
+    >
+      {currentTime}
+    </Typography>
+  );
 };
 
 export default Timer;

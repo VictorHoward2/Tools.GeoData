@@ -27,7 +27,7 @@ const userSchema = new Schema<IUserSchema, IUserModel, IUserMethods>({
   username: {
     required: true,
     type: String,
-    index: true,
+    unique: true,
   },
   password: {
     required: true,

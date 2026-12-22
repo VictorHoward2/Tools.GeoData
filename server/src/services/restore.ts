@@ -109,15 +109,6 @@ export class RestoreService {
       analyze.delete += anaDel.deletedCount;
     }
 
-    // Delete latest
-    if (data.length > 0) {
-      await seriDataServiceInstance.removeLatestBySeriIdAndTimeRange(
-        seriDB,
-        data[0].time,
-        data[data.length - 1].time
-      );
-    }
-
     /**
      * Bulk insert/merge
      */
@@ -139,7 +130,7 @@ export class RestoreService {
       i += RESTORE_CHUNK_SIZE;
     }
 
-    await seriDataServiceInstance.updateLatestDataBySeri(seriDB);
+    await seriDataServiceInstance.updateLatestDataBySeri(seriDB._id.toString());
 
     return analyze;
   }

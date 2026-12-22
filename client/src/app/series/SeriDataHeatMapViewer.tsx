@@ -1,7 +1,7 @@
-import { Box, IconButton, Stack, Tooltip } from "@mui/material";
+import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import Main from "../common/Main";
 import SeriSearch from "../common/SeriSearch";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ISeriDataExposed, ISeriExposedDetail } from "../../api/data";
 import { EErrorCode, fetcher, IRequestError } from "../../api";
 import { format } from "date-fns";
@@ -30,6 +30,7 @@ import {
   THeatMapDataProp,
 } from "./useSeriHeatMapData";
 import SharePageButton from "../common/SharePageButton";
+import SeriDataHeatMapViewerUtils from "./SeriDataHeatMapViewerUtils";
 
 export default function SeriDataHeatMapViewer() {
   const { t } = useTranslation();
@@ -101,13 +102,10 @@ export default function SeriDataHeatMapViewer() {
       const resError = error as IRequestError;
       switch (resError.code) {
         case EErrorCode.NO_PERMISSION: {
-          toast.error(
-            `You have no permission to access seri ${seri}. Contact admin or select other seri.`,
-            {
-              autoClose: false,
-              position: "top-right",
-            }
-          );
+          toast.error(t("error.request.no-seri-access", { seri: seri }), {
+            autoClose: false,
+            position: "top-right",
+          });
           break;
         }
       }
@@ -209,8 +207,23 @@ export default function SeriDataHeatMapViewer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const durationText = useMemo(() => {
+    let text = "";
+    if (selectedDuration.from != null) {
+      text += format(new Date(selectedDuration.from), EDateFormat.FULL_DATE);
+    }
+    text += " - ";
+    if (selectedDuration.to != null) {
+      text += format(new Date(selectedDuration.to), EDateFormat.FULL_DATE);
+    } else {
+      text += t("common.other.now");
+    }
+    return text;
+  }, [selectedDuration.from, selectedDuration.to, t]);
+
   return (
     <Main>
+      {/* Header */}
       <Stack
         direction={"row"}
         component="section"
@@ -238,24 +251,31 @@ export default function SeriDataHeatMapViewer() {
         <Stack
           direction={"column"}
           gap={1}
-          sx={{ flex: 1, alignItems: "center", justifyItems: "center" }}
+          sx={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          <Box>{`${
-            selectedDuration.from
-              ? format(new Date(selectedDuration.from), EDateFormat.FULL_DATE)
-              : t("page.seri-data-viewer.main.past")
-          } ~ ${
-            selectedDuration.to
-              ? format(new Date(selectedDuration.to), EDateFormat.FULL_DATE)
-              : t("page.seri-data-viewer.main.current")
-          }`}</Box>
+          <Typography
+            fontWeight="bold"
+            color={"#333333"}
+            sx={{ display: ["none", "none", "block"] }}
+          >
+            {durationText}
+          </Typography>
         </Stack>
         <Stack
           direction={"row"}
           sx={{ ml: "auto", alignItems: "center" }}
           gap={0.5}
         >
-          <Tooltip title={t("page.seri-data-viewer.main.move-to-table")}>
+          <Tooltip
+            title={t("page.seri-data-viewer.main.move-to-table")}
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
+          >
             <IconButton
               color="secondary"
               onClick={() => scrollTo("#seri-table")}
@@ -263,7 +283,12 @@ export default function SeriDataHeatMapViewer() {
               <DatasetOutlined />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t("page.seri-data-viewer.main.move-to-line-chart")}>
+          <Tooltip
+            title={t("page.seri-data-viewer.main.move-to-line-chart")}
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
+          >
             <IconButton color="primary" onClick={() => scrollTo("#seri-chart")}>
               <ShowChartOutlined />
             </IconButton>
@@ -278,6 +303,22 @@ export default function SeriDataHeatMapViewer() {
               operation
             )}
             color="success"
+            sx={{
+              display: ["none", "none", "block", "block"],
+            }}
+          />
+          <SeriDataHeatMapViewerUtils
+            sharePageProps={{
+              series: series,
+              selectedDuration: selectedDuration,
+              prop: prop,
+              duration: duration,
+              operation: operation,
+            }}
+            color="secondary"
+            sx={{
+              display: ["block", "block", "none", "none"],
+            }}
           />
         </Stack>
       </Stack>

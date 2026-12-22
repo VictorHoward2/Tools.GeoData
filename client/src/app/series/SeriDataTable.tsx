@@ -70,7 +70,9 @@ interface IProps extends Omit<DataGridProps, "columns"> {
 
 const SeriDataTable = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
   const { data, ...rest } = props;
+
   const { t } = useTranslation();
+
   const columns: GridColDef[] = [
     {
       field: "hourDay",

@@ -19,11 +19,12 @@ interface IProps {
 
 const ConfirmDialog = forwardRef<IConfirmDialogRef, IProps>(
   ({ content, title }, ref) => {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [callback, setCallback] = useState<(confirmed: boolean) => void>(
       () => {}
     );
-    const { t } = useTranslation();
 
     useImperativeHandle(ref, () => ({
       openDialog: (callback) => {

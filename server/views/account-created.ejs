@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Account Created</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f6;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: #fff;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c7be5;
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        .info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info p {
+            margin: 5px 0;
+        }
+
+        .footer {
+            font-size: 13px;
+            color: #888;
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎉 Tài khoản của bạn đã được tạo!</h1>
+
+        <p>Xin chào <strong>
+                <%= fullname || username %>
+            </strong>,</p>
+
+        <p>Chúng tôi rất vui thông báo rằng tài khoản của bạn đã được tạo vào lúc <strong>
+                <%= createdAt %>
+            </strong>.</p>
+
+        <div class="info">
+            <p><strong>👤 Tên người dùng:</strong>
+                <%= username %>
+            </p>
+            <p><strong>📛 Họ tên:</strong>
+                <%= fullname || "Chưa cung cấp" %>
+            </p>
+            <p><strong>📧 Email:</strong>
+                <%= email || "Chưa cung cấp" %>
+            </p>
+            <p><strong>📱 Số điện thoại:</strong>
+                <%= phone || "Chưa cung cấp" %>
+            </p>
+            <p><strong>🏢 Đơn vị:</strong>
+                <%= unit || "Chưa cung cấp" %>
+            </p>
+        </div>
+
+        <p><strong>Lưu ý:</strong> Mật khẩu của bạn là <code><%= password %></code>. Vui lòng <strong>đổi mật
+                khẩu ngay sau khi đăng nhập</strong> để đảm bảo an toàn thông tin.</p>
+
+        <p>Nếu bạn có bất kỳ thắc mắc nào, đừng ngần ngại liên hệ với chúng tôi.</p>
+
+        <p>Trân trọng,<br />Đội ngũ quản trị hệ thống</p>
+
+        <div class="footer">
+            Email này được gửi tự động, vui lòng không trả lời lại.
+        </div>
+    </div>
+</body>
+
+</html>

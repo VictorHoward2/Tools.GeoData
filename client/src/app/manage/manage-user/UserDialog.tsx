@@ -31,6 +31,21 @@ export interface IUserDialogRef {
 const validationRegisterSchema = Yup.object({
   username: Yup.string()
     .matches(/^\S*$/, i18n.t("error.validation.username-space"))
+    .matches(/^[a-zA-Z0-9]{3,20}$/, i18n.t("error.validation.username-invalid"))
+    .min(
+      4,
+      i18n.t("error.validation.username-at-least-most", {
+        from: 4,
+        to: 20,
+      })
+    )
+    .max(
+      20,
+      i18n.t("error.validation.username.username-at-least-most", {
+        from: 4,
+        to: 20,
+      })
+    )
     .required(i18n.t("error.validation.username-required")),
   password: Yup.string()
     .min(8, i18n.t("error.validation.password-at-least", { count: 8 }))
@@ -45,7 +60,12 @@ const validationRegisterSchema = Yup.object({
   email: Yup.string()
     .email(i18n.t("error.validation.email-format"))
     .required(i18n.t("error.validation.email-required")),
-  phone: Yup.string().required(i18n.t("error.validation.phone-required")),
+  phone: Yup.string()
+    .matches(
+      /^(?:\+84|0)(?:\d{1,3})[-.\s]?\d{3}[-.\s]?\d{4,5}$/,
+      "error.validation.phone-invalid"
+    )
+    .required(i18n.t("error.validation.phone-required")),
   role: Yup.number().required(i18n.t("error.validation.role-required")),
   unit: Yup.string()
     .min(
@@ -80,11 +100,17 @@ const validationRegisterSchema = Yup.object({
     )
     .required(i18n.t("error.validation.fullname-required")),
 });
+
 const validationUpdateSchema = Yup.object({
   email: Yup.string()
     .email(i18n.t("error.validation.email-format"))
     .required(i18n.t("error.validation.email-required")),
-  phone: Yup.string().required(i18n.t("error.validation.phone-required")),
+  phone: Yup.string()
+    .matches(
+      /^(?:\+84|0)(?:\d{1,3})[-.\s]?\d{3}[-.\s]?\d{4,5}$/,
+      "error.validation.phone-invalid"
+    )
+    .required(i18n.t("error.validation.phone-required")),
   unit: Yup.string()
     .min(
       3,
@@ -120,10 +146,11 @@ const validationUpdateSchema = Yup.object({
 });
 
 const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [data, setData] = useState<IUserExposedDetail | null>(null);
-  const { t } = useTranslation();
 
   const formik = useFormik({
     initialValues: {
@@ -151,16 +178,21 @@ const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
           handleClose();
           onUpdated && onUpdated(user as IUserExposedSimple, true);
         } else {
-          const user = await fetcher.registerUser({
-            username: values.username,
-            password: values.password,
-            avatar: null,
-            email: values.email,
-            phone: values.phone,
-            fullname: values.fullname,
-            role: values.role,
-            unit: values.unit,
-          });
+          const user = await fetcher.registerUser(
+            {
+              username: values.username,
+              password: values.password,
+              avatar: null,
+              email: values.email,
+              phone: values.phone,
+              fullname: values.fullname,
+              role: values.role,
+              unit: values.unit,
+            },
+            {
+              auth: true,
+            }
+          );
           handleClose();
           onUpdated && onUpdated(user as IUserExposedSimple, false);
         }
@@ -234,7 +266,12 @@ const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
           : t("page.manage-user.user-dialog.title-register")}
       </DialogTitle>
       <DialogContent>
-        <Stack direction={"row"} gap={1} alignItems={"center"}>
+        <Stack
+          direction={"row"}
+          gap={1}
+          alignItems={"center"}
+          display={["block", "flex", "flex"]}
+        >
           <TextField
             fullWidth
             margin="normal"
@@ -250,7 +287,10 @@ const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
             disabled={readOnly || data != null}
           />
 
-          <FormControl fullWidth sx={{ marginTop: "-14px" }}>
+          <FormControl
+            fullWidth
+            sx={{ marginTop: ["unset", "-14px", "-14px"] }}
+          >
             <InputLabel id="user-dialog-select-role">
               {t("page.manage-user.user-dialog.role")}
             </InputLabel>
@@ -279,8 +319,8 @@ const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
         {/* Password field */}
         {data == null && (
           <TextField
-            sx={{ marginTop: "0px" }}
             fullWidth
+            sx={{ marginTop: ["24px", "0px", "0px"] }}
             margin="normal"
             label={t("page.manage-user.user-dialog.password")}
             name="password"
@@ -296,11 +336,11 @@ const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
           />
         )}
 
-        <Stack direction={"row"} gap={1}>
+        <Stack direction={"row"} gap={1} display={["block", "flex", "flex"]}>
           {/* Email field */}
           <TextField
             fullWidth
-            sx={{ marginTop: "0px" }}
+            sx={{ marginTop: ["unset", "0px", "0px"] }}
             margin="normal"
             label={t("page.manage-user.user-dialog.email")}
             name="email"
@@ -314,7 +354,7 @@ const UserDialog = forwardRef<IUserDialogRef, IProps>(({ onUpdated }, ref) => {
 
           {/* Phone field */}
           <TextField
-            sx={{ marginTop: "0px" }}
+            sx={{ marginTop: ["unset", "0px", "0px"] }}
             fullWidth
             margin="normal"
             label={t("page.manage-user.user-dialog.phone")}

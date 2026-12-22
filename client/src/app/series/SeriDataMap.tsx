@@ -18,10 +18,17 @@ import { ISeriDataRow } from "./SeriDataTable";
 import { GOOGLE_MAP_API_KEY } from "../../env";
 import SeriDataInfo from "../common/SeriDataInfo";
 import { PushPin } from "@mui/icons-material";
-import { ESeriDataMapDisplayTarget, ISeriDataMapProps, ISeriDataMapRef } from "./map-config";
+import {
+  ESeriDataMapDisplayTarget,
+  ISeriDataMapProps,
+  ISeriDataMapRef,
+} from "./map-config";
+import { useTranslation } from "react-i18next";
 
 const SeriDataMap = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
   ({ seri, latestData }, ref) => {
+    const { t } = useTranslation();
+
     const { isLoaded } = useJsApiLoader({
       id: "google-map-script",
       googleMapsApiKey: GOOGLE_MAP_API_KEY,
@@ -119,7 +126,7 @@ const SeriDataMap = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
         >
           {targetMode === ESeriDataMapDisplayTarget.LATEST_DATA && (
             <Chip
-              label={"Dữ liệu mới nhất"}
+              label={t("page.seri-data-viewer.map-component.latest-data")}
               icon={<PushPin color="secondary" />}
               onClick={() =>
                 changeTargetMode(ESeriDataMapDisplayTarget.SELECTED_DATA)
@@ -136,7 +143,7 @@ const SeriDataMap = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
           )}
           {targetMode === ESeriDataMapDisplayTarget.SELECTED_DATA && (
             <Chip
-              label={"Dữ liệu đang chọn"}
+              label={t("page.seri-data-viewer.map-component.selected-data")}
               icon={<PushPin color="primary" />}
               onClick={() =>
                 changeTargetMode(ESeriDataMapDisplayTarget.LATEST_DATA)

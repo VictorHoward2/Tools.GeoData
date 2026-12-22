@@ -15,7 +15,7 @@ const seriSchema = new Schema<ISeriSchema, ISeriModel, ISeriMethods>({
   value: {
     type: String,
     required: true,
-    index: true,
+    unique: true,
   },
 
   unit: {

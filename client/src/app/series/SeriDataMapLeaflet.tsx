@@ -17,6 +17,7 @@ import {
   ISeriDataMapProps,
   ISeriDataMapRef,
 } from "./map-config";
+import { useTranslation } from "react-i18next";
 
 const defaultCenter: ICoordinates = {
   lat: 21.0285,
@@ -31,6 +32,8 @@ const ChangeMapView = ({ center }: { center: ICoordinates }) => {
 
 const SeriDataMapLeaflet = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
   ({ seri, latestData }, ref) => {
+    const { t } = useTranslation();
+
     const [center, setCenter] = useState<ICoordinates>(defaultCenter);
     const [selectedData, setSelectedData] = useState<ISeriDataRow | null>(null);
     const [targetMode, setTargetMode] = useState<ESeriDataMapDisplayTarget>(
@@ -101,7 +104,7 @@ const SeriDataMapLeaflet = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
         >
           {targetMode === ESeriDataMapDisplayTarget.LATEST_DATA && (
             <Chip
-              label={"Dữ liệu mới nhất"}
+              label={t("page.seri-data-viewer.map-component.latest-data")}
               icon={<PushPin color="secondary" />}
               onClick={() =>
                 changeTargetMode(ESeriDataMapDisplayTarget.SELECTED_DATA)
@@ -118,7 +121,7 @@ const SeriDataMapLeaflet = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
           )}
           {targetMode === ESeriDataMapDisplayTarget.SELECTED_DATA && (
             <Chip
-              label={"Dữ liệu đang chọn"}
+              label={t("page.seri-data-viewer.map-component.selected-data")}
               icon={<PushPin color="primary" />}
               onClick={() =>
                 changeTargetMode(ESeriDataMapDisplayTarget.LATEST_DATA)

@@ -1,6 +1,7 @@
 import { Box, Button, Divider, List } from "@mui/material";
 import { ISeriDataExposed, ISeriExposedSimple } from "../../api/data";
 import "../../styles/SeriList.scss";
+import { useTranslation } from "react-i18next";
 
 interface IProps {
   series: ISeriExposedSimple[];
@@ -20,23 +21,27 @@ export default function SeriesList({
   series,
   onSeriClick,
 }: IProps) {
+  const { t } = useTranslation();
+
   return (
     <Box
       className="seri-wrapper"
       sx={{
         p: 1,
+        pt: 0,
         flex: 1,
         overflowY: "auto",
-        height: 0,
+        height: ["unset", "unset", 0],
       }}
     >
       <Box
-        component={"h2"}
         sx={{ position: "sticky", top: 0, backgroundColor: "white", zIndex: 1 }}
       >
-        Danh sách thiết bị
+        <Box component={"h2"} sx={{ marginTop: 0, paddingTop: 1 }}>
+          {t("page.home.seri-list")}
+        </Box>
+        <Divider />
       </Box>
-      <Divider />
       <List>
         {series.map((seri) => {
           return (

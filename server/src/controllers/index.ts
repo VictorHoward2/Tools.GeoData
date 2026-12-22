@@ -5,6 +5,7 @@ export {
   IAccountRequestExposedSimple,
   IUserExposedDetail,
   IUserExposedSimple,
+  IUserExposedShort,
 } from "./user";
 export {
   SeriDataController,

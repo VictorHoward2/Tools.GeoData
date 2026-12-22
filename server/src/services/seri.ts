@@ -8,6 +8,7 @@ import {
 } from "../data";
 import { ISeriDocument, IUserDocument, Seri } from "../db/model";
 import { seriDataServiceInstance } from "./seri-data";
+import { SeriDataLatestService } from "./seri-data-latest";
 
 export class SeriService {
   private _valueToSeri: Record<string, ISeriDocument>;
@@ -59,7 +60,7 @@ export class SeriService {
 
   async getOrCreate(data: string | ISeri, auth?: ITokenPayload) {
     const seri = typeof data === "string" ? data : data.value;
-    const seriDB = await this.getSeri(seri);
+    const seriDB = await this.getSeri(seri, false);
     if (seriDB != null) {
       return seriDB;
     }
@@ -126,12 +127,9 @@ export class SeriService {
 
     if (removeData) {
       seriDataServiceInstance.removeAllBySeri(seriDB.value);
-      seriDataServiceInstance.removeLatestBySeriIdAndTimeRange(
-        seriDB,
-        new Date(0),
-        new Date("01/01/9999")
-      );
+      SeriDataLatestService.instance.setNewUpdate(removed._id.toString());
     }
+
     return removed;
   }
 
@@ -169,5 +167,9 @@ export class SeriService {
     }));
 
     return Seri.bulkWrite(bulkOps);
+  }
+
+  async findById(id: string) {
+    return Seri.findById(id);
   }
 }

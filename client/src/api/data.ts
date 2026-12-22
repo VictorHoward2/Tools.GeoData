@@ -21,9 +21,16 @@ export interface IUserExposedSimple {
   allowAllSeries: boolean;
 }
 
+export interface IUserExposedShort {
+  avatar: string | null;
+  unit: string | null;
+  fullname: string | null;
+  _id: string;
+}
+
 export interface IUserExposedDetail extends IUserExposedSimple {
-  createdBy: IUserExposedSimple | null;
-  updatedBy: IUserExposedSimple | null;
+  createdBy: IUserExposedShort | null;
+  updatedBy: IUserExposedShort | null;
 }
 
 export interface IAccountRequestExposedSimple {
@@ -43,8 +50,8 @@ export interface IAccountRequestExposedSimple {
 
 export interface IAccountRequestExposedDetail
   extends IAccountRequestExposedSimple {
-  updatedBy: IUserExposedSimple | null;
-  approvedBy: IUserExposedDetail | null;
+  updatedBy: IUserExposedShort | null;
+  approvedBy: IUserExposedShort | null;
 }
 
 export interface ILoginData {
@@ -95,8 +102,8 @@ export interface ISeriExposedSimple {
 }
 
 export interface ISeriExposedDetail extends ISeriExposedSimple {
-  createdBy: IUserExposedSimple | null;
-  updatedBy: IUserExposedSimple | null;
+  createdBy: IUserExposedShort | null;
+  updatedBy: IUserExposedShort | null;
 }
 
 export interface ISeri {
@@ -258,8 +265,8 @@ export interface IBackupExposedDetail {
 
   createdAt: number;
   updatedAt: number;
-  createdBy: IUserExposedSimple | null;
-  updatedBy: IUserExposedSimple | null;
+  createdBy: IUserExposedShort | null;
+  updatedBy: IUserExposedShort | null;
 }
 
 export enum EErrorCode {

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { EInternalErrorCode, InternalError } from "../data";
 import { LoggerService } from "../services";
+import { serializeError } from "../utils";
 
 export const errorHandler = (
   error: Error,
@@ -17,8 +18,9 @@ export const errorHandler = (
       },
     });
   } else {
-    LoggerService.instance.error("An internal error occurred", error);
-    console.log(error);
+    LoggerService.instance.error(
+      "An internal error occurred" + serializeError(error)
+    );
     return response.status(500).json({
       error: {
         message: "Internal server error",

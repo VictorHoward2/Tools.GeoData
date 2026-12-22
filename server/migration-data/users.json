@@ -1,0 +1,26 @@
+[
+    {
+        "username": "Administrator",
+        "password": "Svg2m@123456",
+        "role": 1,
+        "email": "gv.huy.2002@gmail.com",
+        "phone": "0384850710",
+        "fullname": "HuyGV",
+        "avatar": null,
+        "unit": null,
+        "series": [],
+        "active": true
+    },
+    {
+        "username": "User1",
+        "password": "Svg2m@123456",
+        "role": 2,
+        "email": "gv.huy.2002@gmail.com",
+        "phone": "0384850710",
+        "fullname": "HuyGV",
+        "avatar": null,
+        "unit": null,
+        "series": [],
+        "active": true
+    }
+]

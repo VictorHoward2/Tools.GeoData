@@ -1,4 +1,4 @@
-import { Box, Button, Stack } from "@mui/material";
+import { Box, Button, Divider, Stack } from "@mui/material";
 import Main from "../common/Main";
 import { Place } from "@mui/icons-material";
 import Timer from "../common/Timer";
@@ -11,11 +11,15 @@ import {
 import { fetcher } from "../../api";
 import { useSocketContext } from "../../contexts/useSocketContext";
 import { ESocketEventServer, EUserRole, SOCKET_CHANNEL } from "../../data";
-import SeriMap, { ISeriMapRef } from "./SeriMap";
 import SeriesList from "./SeriList";
 import { useAuthContext } from "../../contexts/useAuthContext";
+import { useTranslation } from "react-i18next";
+import SeriMapBoxMap from "./SeriMapBoxMap";
+import { ISeriMapRef } from "./map-config";
 
 export default function Home() {
+  const { t } = useTranslation();
+
   const [series, setSeries] = useState<ISeriExposedSimple[]>([]);
   const [seriIdToData, setSeriIdToData] = useState<
     Record<string, ISeriDataExposed>
@@ -96,16 +100,16 @@ export default function Home() {
     <Main
       sx={{
         display: "flex",
-        flexDirection: "row",
+        flexDirection: ["column", "column", "row"],
       }}
     >
       <Stack
-        direction={"column"}
+        direction={["row", "row", "column"]}
         gap={1}
         className="left-wrapper"
         sx={{
-          width: "300px",
-          height: "100%",
+          width: ["unset", "unset", "300px"],
+          height: ["300px", "300px", "100%"],
           boxSizing: "border-box",
         }}
       >
@@ -114,43 +118,54 @@ export default function Home() {
           seriIdToData={seriIdToData}
           onSeriClick={onSeriClick}
         />
-        <Box className="description-wrapper" sx={{ p: 1 }}>
-          <Box component={"h2"} sx={{}}>
-            Mô tả
+        <Divider />
+        <Stack
+          direction={["column"]}
+          sx={{
+            width: ["40%", "40%", "unset"],
+            maxWidth: ["300px", "300px", "unset"],
+          }}
+        >
+          <Box className="description-wrapper" sx={{ p: 1 }}>
+            <Box component={"h2"} sx={{ marginTop: 0 }}>
+              {t("page.home.description")}
+            </Box>
+            <Stack direction={["column", "column", "row"]} gap={1}>
+              <Button
+                variant="text"
+                color="error"
+                startIcon={<Place />}
+                sx={{ textTransform: "none" }}
+              >
+                {t("page.home.connecting")}
+              </Button>
+              <Button
+                variant="text"
+                color="info"
+                startIcon={<Place />}
+                sx={{ textTransform: "none" }}
+              >
+                {t("page.home.disconnected")}
+              </Button>
+            </Stack>
           </Box>
-          <Stack direction={"row"} gap={1}>
-            <Button
-              variant="text"
-              color="error"
-              startIcon={<Place />}
-              sx={{ textTransform: "none" }}
-            >
-              Đang kết nối
-            </Button>
-            <Button
-              variant="text"
-              color="info"
-              startIcon={<Place />}
-              sx={{ textTransform: "none" }}
-            >
-              Ngắt kết nối
-            </Button>
-          </Stack>
-        </Box>
-        <Box className="time-wrapper" sx={{ p: 4 }}>
-          <Timer />
-        </Box>
+          <Divider />
+          <Box className="time-wrapper" sx={{ p: 1 }}>
+            <Timer />
+          </Box>
+        </Stack>
       </Stack>
       <Box
         className="right-wrapper"
         sx={{
           flex: 1,
-          height: "100%",
+          height: ["unset", "unset", "100%"],
+          minHeight: ["400px", "400px", "unset"],
           boxSizing: "border-box",
           textAlign: "center",
         }}
       >
-        <SeriMap
+        <SeriMapBoxMap
           ref={mapRef}
           latestId={latestId}
           seriIdToData={seriIdToData}

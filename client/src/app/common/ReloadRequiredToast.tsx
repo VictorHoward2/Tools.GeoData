@@ -25,8 +25,11 @@ interface IProps extends BoxProps {
 
 const ReloadRequiredToast = forwardRef<unknown, IProps>((props, ref) => {
   const { onReload, categories, ...rest } = props;
+
   const { t } = useTranslation();
+
   const [openDetails, setOpenDetails] = useState<boolean>(false);
+
   return (
     <Box
       sx={{
@@ -51,7 +54,7 @@ const ReloadRequiredToast = forwardRef<unknown, IProps>((props, ref) => {
         }}
         sx={{ cursor: "pointer" }}
       >
-        <span>Xem chi tiết</span>{" "}
+        <span>{t("common.component.reload-content.see-details")}</span>
         <Box sx={{ marginLeft: "auto" }}>
           {openDetails ? <ExpandLess /> : <ExpandMore />}
         </Box>

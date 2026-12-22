@@ -78,10 +78,11 @@ export interface IBackupDetailsDialogRef {
 
 const BackupDetailsDialog = forwardRef<IBackupDetailsDialogRef, IProps>(
   ({ backup }, ref) => {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [details, setDetails] = useState<IBackupDetail[]>([]);
     const { socket, connected, joinChannel, leaveChannel } = useSocketContext();
-    const { t } = useTranslation();
 
     const parseds = useMemo((): IBackupDetailParsed[] => {
       const result: IBackupDetailParsed[] = [];

@@ -13,28 +13,17 @@ import {
   useState,
 } from "react";
 import { Box, Chip, Skeleton, Stack } from "@mui/material";
-import {
-  ICoordinates,
-  ISeriDataExposed,
-  ISeriExposedSimple,
-} from "../../api/data";
+import { ICoordinates, ISeriDataExposed } from "../../api/data";
 import { GOOGLE_MAP_API_KEY } from "../../env";
 import SeriDataInfo from "../common/SeriDataInfo";
 import { PushPin } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
+import { ISeriMapProps, ISeriMapRef } from "./map-config";
 
-interface IProps {
-  series: ISeriExposedSimple[];
-  seriIdToData: Record<string, ISeriDataExposed>;
-  latestId: string | null;
-}
-
-export interface ISeriMapRef {
-  setCenterData(data: ISeriDataExposed, pin?: boolean): void;
-  setPin(pin: boolean): void;
-}
-
-const SeriMap = forwardRef<ISeriMapRef, IProps>(
+const SeriMap = forwardRef<ISeriMapRef, ISeriMapProps>(
   ({ series, seriIdToData, latestId }, ref) => {
+    const { t } = useTranslation();
+
     const { isLoaded } = useJsApiLoader({
       id: "google-map-script",
       googleMapsApiKey: GOOGLE_MAP_API_KEY,
@@ -130,7 +119,7 @@ const SeriMap = forwardRef<ISeriMapRef, IProps>(
         >
           {pin && (
             <Chip
-              label={"Bỏ ghim"}
+              label={t("page.home.unpin")}
               icon={<PushPin color="error" />}
               onClick={unPin}
               disabled={!pin}

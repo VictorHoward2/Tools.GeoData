@@ -2,23 +2,32 @@ export enum EWorkerEventAction {
   LOGGING = "logging",
   SOCKET = "socket",
   DATA_SYNCH = "data-synch",
+  SERI_DATA_LATEST = "seri-data-latest",
+}
+
+export interface IWorkerEventOptions {
+  // Emit to all others workers except the worker emit event
+  recursive?: boolean;
 }
 
 export interface IWorkerEvent<T> {
   action: EWorkerEventAction;
   pid: number;
   payload: T;
+  options?: IWorkerEventOptions;
 }
 
 export const toWorkerEvent = <T>(
   action: EWorkerEventAction,
   payload: T,
-  pid: number
+  pid: number,
+  options: IWorkerEventOptions
 ): IWorkerEvent<T> => {
   return {
     action,
     payload,
     pid,
+    options
   };
 };
 

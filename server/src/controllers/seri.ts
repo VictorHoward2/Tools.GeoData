@@ -19,7 +19,7 @@ import {
 } from "../services";
 import { ISeriDocument, IUserDocument } from "../db/model";
 import { Controller } from "./controller";
-import { IUserExposedSimple, UserController } from "./user";
+import { IUserExposedShort, UserController } from "./user";
 
 type ISeriBody = {
   [key in keyof ISeri]?: unknown | null;
@@ -37,8 +37,8 @@ export interface ISeriExposedDetail
   _id: string;
   createdAt: number;
   updatedAt: number;
-  createdBy: IUserExposedSimple | null;
-  updatedBy: IUserExposedSimple | null;
+  createdBy: IUserExposedShort | null;
+  updatedBy: IUserExposedShort | null;
 }
 
 export interface IImportDataBody {
@@ -66,13 +66,13 @@ export class SeriController extends Controller {
       updatedBy?: IUserDocument | null;
     }
   ): ISeriExposedDetail {
-    let createdBy: IUserExposedSimple | null = null;
-    let updatedBy: IUserExposedSimple | null = null;
+    let createdBy: IUserExposedShort | null = null;
+    let updatedBy: IUserExposedShort | null = null;
     if (document.createdBy != null && document.populated("createdBy")) {
-      createdBy = UserController.toUserExposedSimple(document.createdBy);
+      createdBy = UserController.toUserExposedShort(document.createdBy);
     }
     if (document.updatedBy != null && document.populated("updatedBy")) {
-      updatedBy = UserController.toUserExposedSimple(document.updatedBy);
+      updatedBy = UserController.toUserExposedShort(document.updatedBy);
     }
     return {
       _id: document._id.toString(),

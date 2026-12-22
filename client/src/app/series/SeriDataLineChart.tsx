@@ -14,6 +14,7 @@ import {
   Autocomplete,
   Box,
   Checkbox,
+  Chip,
   FormControl,
   InputLabel,
   MenuItem,
@@ -25,6 +26,7 @@ import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
 import CheckBoxIcon from "@mui/icons-material/CheckBox";
 import { ISeriDataRow } from "./SeriDataTable";
 import { useTranslation } from "react-i18next";
+import { useResponsiveValue } from "../common/useResponsiveValue";
 
 interface IProps {
   data: ISeriDataRow[];
@@ -37,6 +39,8 @@ export default function SeriDataLineChart({
   target,
   onTargetChanged,
 }: IProps) {
+  const { t } = useTranslation();
+
   const [categories, setCategories] = useState<USeriDataChartCategory[]>([
     "actAlpha",
     "actBeta",
@@ -52,8 +56,6 @@ export default function SeriDataLineChart({
   const seriesRecordDict = useRef<Record<string, am5xy.LineSeries>>({});
 
   const [ready, setReady] = useState<boolean>(false);
-
-  const { t } = useTranslation();
 
   const sortedData = useMemo(() => {
     return [...data].sort((d1, d2) => d1.date - d2.date);
@@ -196,7 +198,7 @@ export default function SeriDataLineChart({
 
     xAxis.children.push(
       am5.Label.new(root, {
-        text: "Thời gian (GMT+7)",
+        text: t("page.seri-data-viewer.chart-component.x-axis-text"),
         textAlign: "center",
         x: am5.percent(50),
         centerX: am5.percent(50),
@@ -223,9 +225,18 @@ export default function SeriDataLineChart({
     onYAxesCategoriesChanged(values as USeriDataChartCategory[], sortedData);
   };
 
+  const exposedChipCount = useResponsiveValue({
+    default: 1,
+    xs: 1,
+    sm: 2,
+    md: 3,
+    lg: 5,
+    xl: 6,
+  });
+
   return (
     <Box>
-      <Stack direction={"row"}>
+      <Stack direction={"row"} gap={1}>
         <Box flex={1}>
           {/* Select category */}
           <Autocomplete
@@ -253,6 +264,38 @@ export default function SeriDataLineChart({
                 {option}
               </li>
             )}
+            renderTags={(value, getTagProps) => {
+              if (value.length === 0) return null;
+
+              const chips = [];
+
+              for (
+                let i = 0;
+                i < Math.min(exposedChipCount, value.length);
+                ++i
+              ) {
+                chips.push(
+                  <Chip
+                    label={value[i]}
+                    {...getTagProps({ index: i })}
+                    key={value[i]}
+                    // sx={{ height: 24, fontSize: 12, padding: "0 4px" }}
+                  />
+                );
+              }
+
+              if (value.length > exposedChipCount) {
+                chips.push(
+                  <Chip
+                    key="more"
+                    label={`+${value.length - exposedChipCount}`}
+                    // sx={{ height: 24, fontSize: 12, padding: "0 4px" }}
+                  />
+                );
+              }
+
+              return chips;
+            }}
             renderInput={(params) => (
               <TextField
                 {...params}

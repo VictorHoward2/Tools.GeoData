@@ -29,7 +29,10 @@ dist-ssr
 *.sw?
 
 # common-assets
-docs/
 server/src/db/populate/*.json
 server/web
+server/package
 server/SVG2M-Backup
+server/.env
+*.pem
+live-build/

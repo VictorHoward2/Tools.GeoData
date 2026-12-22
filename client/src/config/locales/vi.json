@@ -19,6 +19,10 @@
         "footerTotalVisibleRows": "{{from}}-{{to}} trên tổng số {{count}}"
     },
     "common": {
+        "header": {
+            "app-header-tooltip": "Hệ thống theo dõi dữ liệu thiết bị phóng xạ SVG-2M",
+            "app-header": "SVG-2M"
+        },
         "title": {
             "home": "Bản đồ thiết bị",
             "seri-viewer": "Dữ liệu thiết bị",
@@ -33,7 +37,8 @@
             "logout": "Đăng xuất",
             "login": "Đăng nhập",
             "signup": "Đăng ký",
-            "seri-heatmap-viewer": "Dữ liệu Heatmap"
+            "seri-heatmap-viewer": "Dữ liệu Heatmap",
+            "guide":  "Hướng dẫn sử dụng"
         },
         "constant": {
             "user": {
@@ -110,7 +115,11 @@
             "stop": "Dừng lại",
             "clear": "Xóa hết",
             "disable-all": "Vô hiệu",
-            "active-all": "Kích hoạt"
+            "active-all": "Kích hoạt",
+            "login": "Đăng nhập",
+            "signup": "Đăng ký",
+            "confirm": "Xác nhận",
+            "delete": "Xóa bỏ"
         },
         "component": {
             "seri-search": {
@@ -127,39 +136,67 @@
                 "error": "Đã lỗi",
                 "success": "Đã thành công",
                 "canceled": "Đã hủy",
-                "pending": "Đang chờ"
+                "pending": "Đang chờ",
+                "see-details": "Xem chi tiết "
+            },
+            "download-seri-data": {
+                "download-tooltip": "Tải xuống dữ liệu thiết bị",
+                "duration-select": "Chọn khoảng thời gian",
+                "from": "Từ",
+                "to": "Đến"
+            },
+            "no-access": {
+                "title": "Bạn hiện chưa có quyền truy cập",
+                "content": "Vui lòng liên hệ quản trị viên nếu đây là một lỗi."
+            },
+            "page-not-found": {
+                "lost-page": "Trang này không tồn tại",
+                "go-back-home": "Quay lại trang chủ"
+            },
+            "seri-data-info": {
+                "time": "Thời điểm",
+                "draDoseRate": "DRA Dose Rate",
+                "draDose": "DRA Dose",
+                "actAlpha": "Act Alpha",
+                "actBeta": "Act Beta",
+                "actGamma": "Act Gamma",
+                "go-to-data-page": "Đến trang xem dữ liệu"
+            },
+            "share-page-button": {
+                "copied": "Đã sao chép",
+                "share": "Chia sẻ"
             }
         },
         "filter-operator": {
             "0": "None",
-            "1": "Hoặc",
-            "2": "Và",
-            "100": "Nhỏ hơn",
-            "101": "Nhỏ hơn hoặc bẳng",
-            "102": "Bằng",
-            "103": "Khác",
-            "104": "Lớn hơn hoặc bằng",
-            "105": "Lớn hơn",
-            "106": "Trong khoảng",
-            "107": "Không trong khoảng",
-            "200": "Là",
-            "201": "Không phải",
+            "1": "(ĐK) Hoặc",
+            "2": "(ĐK) Và",
+            "100": "<",
+            "101": "≤",
+            "102": "=",
+            "103": "≠",
+            "104": "≥",
+            "105": ">",
+            "106": "> và <",
+            "107": ">= hoặc <=",
+            "200": "=",
+            "201": "≠",
             "202": "Chứa",
             "203": "Không chứa",
             "204": "Bắt đầu bằng",
             "205": "Không bắt đầu bằng",
             "206": "Kết thúc bằng",
             "207": "Không kết thúc bằng",
-            "300": "Là",
-            "301": "Không phải",
-            "302": "Trước",
-            "303": "Trước hoặc",
-            "304": "Trong đoạn",
-            "305": "Không trong đoạn",
-            "306": "Sau hoặc",
-            "307": "Sau",
-            "400": "Là",
-            "401": "Không phải",
+            "300": "=",
+            "301": "≠",
+            "302": "<",
+            "303": "≤",
+            "304": "≥ và ≤",
+            "305": "< hoặc >",
+            "306": "≥",
+            "307": ">",
+            "400": "=",
+            "401": "≠",
             "402": "Là một trong",
             "403": "Không là một trong"
         },
@@ -186,6 +223,13 @@
         },
         "unit": {
             "row": "hàng"
+        },
+        "other": {
+            "device": "Thiết bị",
+            "minute": "phút",
+            "duration": "Giai đoạn",
+            "data": "dữ liệu",
+            "now": "Hiện tại"
         }
     },
     "page": {
@@ -341,6 +385,10 @@
                 "msg-backup-error": "Bản sao lưu thất bại do xảy ra lỗi",
                 "msg-backup-success": "Sao lưu thành công, tổng cộng {{count}} hàng được sao lưu",
                 "msg-backup-pending": "Người dùng kích hoạt sẵn sàng bản sao lưu"
+            },
+            "remove-confirm-dialog": {
+                "title": "Xóa bản sao lưu",
+                "remove-file": "Xóa bản sao lưu kèm dữ liệu đã sao lưu"
             }
         },
         "acc-viewer": {
@@ -378,7 +426,7 @@
                 "seri": "Mã thiết bị",
                 "move-to-table": "Di chuyển đến bảng dữ liệu",
                 "move-to-line-chart": "Di chuyển đến biểu đồ dữ liệu",
-                "select-seri": "Chọn một thiết bị",
+                "select-seri": "Chọn thiết bị",
                 "past-data": "Quá khứ",
                 "current": "Hiện tại"
             },
@@ -386,14 +434,26 @@
                 "select-label": "Thông số hiển thị",
                 "select-placeholder": "Chọn các thông số",
                 "select-target-data-label": "Dữ liệu",
-                "target-data-real": "Thực tế",
-                "target-data-table": "Trên bảng"
+                "target-data-real": "Mới nhất",
+                "target-data-table": "Trên bảng",
+                "x-axis-text": "Thời gian (GMT+7)"
             },
             "duration-picker": {
                 "title": "Chọn khoảng thời gian",
                 "tooltip": "Chọn thời gian hiển thị dữ liệu",
                 "from": "Từ",
                 "to": "Đến"
+            },
+            "map-component": {
+                "selected-data": "Dữ liệu đang chọn",
+                "latest-data": "Dữ liệu mới nhất"
+            },
+            "utils": {
+                "tooltip": "Tiện ích",
+                "go-to-seri-table": "Bảng dữ liệu",
+                "go-to-seri-chart": "Biểu đồ dữ liệu",
+                "download-seri-data": "Tải xuống dữ liệu",
+                "share-page": "Sao chép đường dẫn"
             }
         },
         "seri-data-heatmap-viewer": {
@@ -432,6 +492,30 @@
                 "delete-data": "Xóa các dữ liệu cũ trong khoảng thời gian trước khi khôi phục. Vui lòng bỏ chọn nếu bạn chỉ muốn khôi phục các dữ liệu bị mất",
                 "init-seri": "Tạo mới thiết bị nếu nó chưa tồn tại. Vui lòng bỏ chọn nếu bạn chỉ muốn khôi phục dữ liệu của các thiết bị đang có trên hệ thống"
             }
+        },
+        "login": {
+            "do-not-have-account-msg": "Chưa có tài khoản? ",
+            "username": "Tên đăng nhập",
+            "password": "Mật khẩu"
+        },
+        "signup": {
+            "username": "Tên đăng nhập",
+            "fullname": "Tên hiển thị",
+            "email": "Email",
+            "password": "Mật khẩu",
+            "confirm-password": "Nhập lại mật khẩu",
+            "phone": "Điện thoại",
+            "unit": "Đơn vị",
+            "already-have-account-msg": "Đã có tài khoản? ",
+            "success-msg": "Đã đăng ký tài khoản thành công. Chúng tôi sẽ thông báo qua email nếu quản trị viên phê duyệt tài khoản của bạn."
+        },
+        "home": {
+            "description": "Mô tả",
+            "connecting": "Đang kết nối",
+            "disconnected": "Ngắt kết nối",
+            "seri-list": "Danh sách thiết bị",
+            "pin": "Ghim",
+            "unpin": "Bỏ ghim"
         }
     },
     "chart": {
@@ -449,12 +533,15 @@
     "error": {
         "validation": {
             "username-space": "Tên đăng nhập không thể chứa kí tự cách",
+            "username-at-least-most": "Tên đăng nhập phải từ {{from}} đến {{to}} ký tự",
             "username-required": "Tên đăng nhập là bắt buộc",
+            "username-invalid": "Tên đăng nhập không hợp lệ",
             "password-at-least": "Mật khẩu phải chứa ít nhất {{count}} ký tự",
             "password-upper": "Mật khẩu phải chứa ít nhất một ký tự in hoa",
             "password-lower": "Mật khẩu phải chứa ít nhất một ký tự thường",
             "password-number": "Mật khẩu phải chứa ít nhất một ký tự số",
             "password-special": "Mật khẩu phải chứa ít nhất một ký tự đặc biệt",
+            "password-invalid": "Mật khẩu không hợp lệ",
             "password-required": "Mật khẩu là bắt buộc",
             "email-format": "Email không hợp lệ",
             "email-required": "Email là bắt buộc",
@@ -472,7 +559,8 @@
             "phone-invalid": "Số điện thoại không hợp lệ",
             "empty-backup-date": "Ngày sao lưu là bắt buộc",
             "empty-backup-category": "Vui lòng chọn ít nhất một loại dữ liệu sao lưu",
-            "empty-backup-run-date": "Ngày chạy sao lưu là bắt buộc"
+            "empty-backup-run-date": "Ngày chạy sao lưu là bắt buộc",
+            "from-large-than-to": "Thời điểm bắt đầu phải nhỏ hơn kết thúc"
         },
         "request": {
             "username-existed": "Tên đăng nhập đã được sử dụng",
@@ -492,7 +580,12 @@
             "backup-is-running": "Bản sao lưu đang chạy",
             "backup-is-error": "Bản sao lưu đã bị lỗi",
             "backup-already-pending": "Bản sao lưu đã sẵn sàng trước đó",
-            "backup-is-not-cancel": "Bản sao lưu đang không ở trạng thái hủy bỏ"
+            "backup-is-not-cancel": "Bản sao lưu đang không ở trạng thái hủy bỏ",
+            "password-invalid": "Mật khẩu không hợp lệ",
+            "password-incorrect": "Mật khẩu không chính xác",
+            "username-not-found": "Tài khoản không tồn tại",
+            "account-inactive": "Tài khoản không khả dụng",
+            "no-seri-access": "Bạn hiện không có quyền truy cập dữ liệu thiết bị {{seri}}. Vui lòng liên hệ quản trị viên hoặc chọn một thiết bị khác."
         }
     }
 }

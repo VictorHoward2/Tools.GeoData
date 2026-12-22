@@ -32,6 +32,8 @@ export interface IBackupDialogRef {
 
 const BackDialog = forwardRef<IBackupDialogRef, IProps>(
   ({ onUpdated }, ref) => {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
 
     const [category, setCategory] = useState<number>(EBackupCategory.SERI_DATA);
@@ -39,7 +41,6 @@ const BackDialog = forwardRef<IBackupDialogRef, IProps>(
     const [runDate, setRunDate] = useState<Dayjs | null>(null);
     const [runNow, setRunNow] = useState<boolean>(false);
 
-    const { t } = useTranslation();
     const [error, setError] = useState<string>();
 
     useImperativeHandle(ref, () => ({
@@ -85,7 +86,7 @@ const BackDialog = forwardRef<IBackupDialogRef, IProps>(
         })
         .then((data) => {
           onUpdated && onUpdated(data);
-          setOpen(false)
+          setOpen(false);
         });
     };
 

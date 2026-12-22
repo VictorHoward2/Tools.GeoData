@@ -1,0 +1,44 @@
+{
+    "contentSecurityPolicy": {
+        "directives": {
+            "defaultSrc": [
+                "'self'"
+            ],
+            "scriptSrc": [
+                "'self'",
+                "'unsafe-inline'",
+                "https://api.mapbox.com",
+                "https://cdnjs.cloudflare.com"
+            ],
+            "styleSrc": [
+                "'self'",
+                "'unsafe-inline'",
+                "https://api.mapbox.com",
+                "https://fonts.googleapis.com"
+            ],
+            "connectSrc": [
+                "'self'",
+                "https://api.mapbox.com",
+                "https://events.mapbox.com"
+            ],
+            "imgSrc": [
+                "'self'",
+                "data:",
+                "https://api.mapbox.com",
+                "https://*.tiles.mapbox.com"
+            ],
+            "fontSrc": [
+                "'self'",
+                "https://fonts.gstatic.com"
+            ],
+            "workerSrc": [
+                "'self'",
+                "blob:"
+            ],
+            "objectSrc": [
+                "'none'"
+            ],
+            "upgradeInsecureRequests": []
+        }
+    }
+}

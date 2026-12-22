@@ -3,6 +3,7 @@ import winston from "winston";
 import { format } from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
 import { EWorkerEventAction, IWorkerEvent, IWorkerEventLogging } from "../data";
+import { ENV } from "../config";
 
 const logFormat = format.combine(
   format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
@@ -31,7 +32,7 @@ export class LoggerService {
 
   private get fileTransport() {
     return (this._fileTransport ??= new DailyRotateFile({
-      filename: "logs/application-%DATE%.log",
+      filename: "logs/" + ENV.SUB_LOG_FOLDER + "/%DATE%.log",
       datePattern: "YYYY-MM-DD",
       zippedArchive: true,
       maxSize: "20m",

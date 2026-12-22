@@ -30,13 +30,13 @@ export interface IManageSeriesDialogRef {
 
 const ManageSeriesDialog = forwardRef<IManageSeriesDialogRef, IProps>(
   ({ onUpdated }, ref) => {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [checked, setChecked] = useState<boolean>(false);
     const userRef = useRef<IUserExposedSimple | null>(null);
     const [series, setSeries] = useState<ISeriExposedDetail[]>([]);
     const [selectedRow, setSelectedRow] = useState<ISeriTableRow | null>(null);
-
-    const { t } = useTranslation();
 
     const handleClose = () => {
       setOpen(false);

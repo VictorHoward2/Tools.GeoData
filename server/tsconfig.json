@@ -108,6 +108,7 @@
   "include": [
     "src/**/*.ts",
     "index.ts",
+    "svg-data.ts",
     "tsconfig.json",
     "global.d.ts"
   ],

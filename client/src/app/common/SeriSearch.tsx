@@ -16,12 +16,13 @@ interface IProps
 }
 
 const SeriSearch = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
+  const { t } = useTranslation();
+
   const [options, setOptions] = useState<ISeriExposedDetail[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [value, setValue] = useState<ISeriExposedDetail | null>(null);
   const { onChange, ...rest } = props;
   const [loading, setLoading] = useState<boolean>(false);
-  const { t } = useTranslation();
 
   // Debounced API call
   const fetchOptions = useMemo(

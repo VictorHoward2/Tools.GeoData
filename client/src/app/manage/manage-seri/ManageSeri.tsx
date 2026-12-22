@@ -22,6 +22,8 @@ import { useTranslation } from "react-i18next";
 const TOAST_ID = "update.delete.remove.series";
 
 export default function ManageSeri() {
+  const { t } = useTranslation();
+
   const [series, setSeries] = useState<ISeriExposedDetail[]>([]);
 
   const editDialogRef = useRef<ISeriDialogRef | null>(null);
@@ -31,8 +33,6 @@ export default function ManageSeri() {
   const [loading, setLoading] = useState<boolean>(false);
 
   const [selectedRow, setSelectedRow] = useState<ISeriTableRow | null>(null);
-
-  const { t } = useTranslation();
 
   const { addeds, removeds, updateds } = useSocketSeriChange(series);
   useEffect(() => {

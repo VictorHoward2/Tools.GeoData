@@ -36,6 +36,8 @@ import RemoveBackupDialog, {
 const TOAST_ID = "all.backups";
 
 export default function ManageBackup() {
+  const { t } = useTranslation();
+
   const [backups, setBackups] = useState<IBackupExposedDetail[]>([]);
 
   const editDialogRef = useRef<IBackupDialogRef | null>(null);
@@ -43,7 +45,6 @@ export default function ManageBackup() {
   const removeDialogRef = useRef<IRemoveBackupDialogRef | null>(null);
 
   const auth = useAuthContext();
-  const { t } = useTranslation();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedRow, setSelectedRow] = useState<IBackupTableRow | null>(null);

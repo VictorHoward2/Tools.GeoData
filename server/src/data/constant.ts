@@ -31,8 +31,10 @@ export enum EUserRole {
 
 export enum EDateFormat {
   YEAR_MONTH_DAY = "yyyy/MM/dd",
+  DAY_MONTH_YEAR = "dd/MM/yyyy",
   HOUR_MINUTE_SECOND = "HH:mm:ss",
   FULL_DATE = "yyyy/MM/dd HH:mm:ss",
+  FULL_DATE_VN = "dd/MM/yyyy HH:mm:ss"
 }
 
 export enum EBackupCategory {

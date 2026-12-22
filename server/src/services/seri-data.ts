@@ -10,6 +10,7 @@ import {
 import { ISeriData } from "../data";
 import mongoose, { FilterQuery, FlattenMaps, Types } from "mongoose";
 import { SeriService } from "./seri";
+import { SeriDataLatestService } from "./seri-data-latest";
 
 export interface ISeriDataQuery {
   from?: Date;
@@ -39,38 +40,6 @@ export class SeriDataService {
     );
   }
 
-  async updateLatestData(document: ISeriDataDocument, force?: boolean) {
-    const record = await SeriDataLatest.findOne({ seri: document.seri });
-    if (record != null) {
-      if (force || record.time.getTime() < document.time.getTime()) {
-        await record.deleteOne();
-      } else {
-        return;
-      }
-    }
-    const newRecord = new SeriDataLatest({
-      actAlpha: document.actAlpha,
-      actBeta: document.actBeta,
-      actGamma: document.actGamma,
-      draDose: document.draDose,
-      draDoseRate: document.draDoseRate,
-      latitude: document.latitude,
-      longitude: document.longitude,
-      mode: document.mode,
-      neutron: document.neutron,
-      seri: document.seri,
-      time: document.time,
-    });
-    return newRecord.save();
-  }
-
-  async removeLatestData(seriId: string) {
-    const record = await SeriDataLatest.findOne({ seri: seriId });
-    if (record != null) {
-      return record.deleteOne();
-    }
-  }
-
   async create(seriId: string, seriValue: string, data: ISeriData) {
     const SeriDataModel = SeriDataService.getSeriDataModel(seriValue);
     const seriData = new SeriDataModel({
@@ -78,7 +47,8 @@ export class SeriDataService {
       seri: seriId,
     });
     await seriData.save();
-    await this.updateLatestData(seriData);
+
+    this.updateLatestDataBySeri(seriId);
     return seriData;
   }
 
@@ -178,28 +148,15 @@ export class SeriDataService {
   ) {
     const model = SeriDataService.getSeriDataModel(seri.value);
 
-    await this.removeLatestBySeriIdAndTimeRange(seri, from, to);
-
-    return model.deleteMany({
+    const result = await model.deleteMany({
       time: {
         $gte: from,
         $lte: to,
       },
     });
-  }
 
-  async removeLatestBySeriIdAndTimeRange(
-    seri: ISeriDocument,
-    from: Date,
-    to: Date
-  ) {
-    return SeriDataLatest.deleteMany({
-      seri: seri._id.toString(),
-      time: {
-        $gte: from,
-        $lte: to,
-      },
-    });
+    this.updateLatestDataBySeri(seri._id.toString());
+    return result;
   }
 
   async bulkInsertData(seri: ISeriDocument, data: ISeriData[]) {
@@ -243,31 +200,43 @@ export class SeriDataService {
     return model.bulkWrite(bulkOps as any);
   }
 
-  async updateLatestDataBySeri(seri: ISeriDocument) {
-    const model = SeriDataService.getSeriDataModel(seri.value);
+  async updateLatestDataBySeri(seriId: string) {
+    // Ping seri data latest service
+    SeriDataLatestService.instance.setNewUpdate(seriId);
+  }
 
-    const latestDatum = await model
-      .find({})
-      .sort({ time: -1 })
-      .limit(1)
-      .lean()
-      .exec();
-    if (latestDatum.length > 0) {
-      const last = latestDatum[latestDatum.length - 1];
-      const newLatest = new SeriDataLatest({
-        seri: seri._id.toString(),
-        actAlpha: last.actAlpha,
-        actBeta: last.actBeta,
-        actGamma: last.actGamma,
-        draDose: last.draDose,
-        draDoseRate: last.draDoseRate,
-        latitude: last.latitude,
-        longitude: last.longitude,
-        mode: last.mode,
-        neutron: last.neutron,
-        time: last.time,
-      });
-      await newLatest.save();
+  async updateLatestDataBySeriId(id: string) {
+    const seri = await SeriService.instance.findById(id);
+    await SeriDataLatest.deleteMany({
+      seri: id,
+    });
+    if (seri != null) {
+      const model = SeriDataService.getSeriDataModel(seri.value);
+      const latestDatum = await model
+        .find({
+          seri: id,
+        })
+        .sort({ time: -1 })
+        .limit(1)
+        .lean()
+        .exec();
+      if (latestDatum.length > 0) {
+        const last = latestDatum[0];
+        const newLatest = new SeriDataLatest({
+          seri: seri._id.toString(),
+          actAlpha: last.actAlpha,
+          actBeta: last.actBeta,
+          actGamma: last.actGamma,
+          draDose: last.draDose,
+          draDoseRate: last.draDoseRate,
+          latitude: last.latitude,
+          longitude: last.longitude,
+          mode: last.mode,
+          neutron: last.neutron,
+          time: last.time,
+        });
+        await newLatest.save();
+      }
     }
   }
 }
