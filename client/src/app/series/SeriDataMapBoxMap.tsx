@@ -11,7 +11,7 @@ import Map, { MapRef, Marker, Popup } from "react-map-gl/mapbox";
 import { ICoordinates } from "../../api/data";
 import { ISeriDataRow } from "./SeriDataTable";
 import SeriDataInfo from "../common/SeriDataInfo";
-import { PushPin } from "@mui/icons-material";
+import { PushPin, WarningAmberRounded } from "@mui/icons-material";
 import {
   ESeriDataMapDisplayTarget,
   ISeriDataMapProps,
@@ -145,6 +145,27 @@ const SeriDataMapBoxMap = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
             />
           )}
         </Stack>
+
+        {seri && displayData && !hasValidCoords(displayData) && (
+          <Chip
+            icon={<WarningAmberRounded sx={{ fontSize: 16 }} />}
+            label="Thiết bị chưa có tọa độ GPS hợp lệ"
+            size="small"
+            sx={{
+              position: "absolute",
+              left: "50%",
+              bottom: 36,
+              transform: "translateX(-50%)",
+              zIndex: 2,
+              backgroundColor: "rgba(255, 251, 235, 0.96)",
+              color: "#92400e",
+              border: "1px solid #fcd34d",
+              fontWeight: 600,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+              "& .MuiChip-icon": { color: "#d97706" },
+            }}
+          />
+        )}
 
         <Map
           ref={mapRef}

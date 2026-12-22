@@ -1,4 +1,17 @@
-import { Box, Button, CircularProgress, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  IconButton,
+  Paper,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
 import Main from "../common/Main";
 import SeriDataTable from "./SeriDataTable";
 import SeriSearch from "../common/SeriSearch";
@@ -20,7 +33,15 @@ import { toast } from "react-toastify";
 import DownloadSeriDataButton from "../common/DownloadSeriDataButton";
 import { useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { DatasetOutlined, ExpandLess, ShowChartOutlined } from "@mui/icons-material";
+import {
+  AccessTimeRounded,
+  DatasetOutlined,
+  ExpandLess,
+  LocationOffRounded,
+  LocationOnRounded,
+  MapOutlined,
+  ShowChartOutlined,
+} from "@mui/icons-material";
 import useDynamicScroll from "../common/useDynamicScroll";
 import { LINE_CHART_MAX_POINTs } from "../../env";
 import SeriDurationPicker, { ISeriDurationPicked } from "./SeriDurationPicker";
@@ -70,6 +91,8 @@ export default function SeriDataViewer() {
   const [loading, setLoading] = useState<boolean>(false);
   const [hasPermission, setHasPermission] = useState<boolean>(true);
   const [showChart, setShowChart] = useState<boolean>(false);
+  const [mobileView, setMobileView] = useState<"table" | "map">("table");
+  const isDesktop = useMediaQuery("(min-width:900px)");
 
   const openAndScrollToChart = () => {
     setShowChart(true);
@@ -372,105 +395,102 @@ export default function SeriDataViewer() {
     return text;
   }, [selectedDuration.from, selectedDuration.to, t]);
 
-  return (
-    <Main>
-      {/* Header */}
-      <Stack
-        direction={"row"}
-        component="section"
-        boxShadow={1}
-        sx={{
-          minHeight: "55px",
-          flexWrap: ["wrap", "wrap", "nowrap"],
-          alignItems: "center",
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          backgroundColor: "white",
-          boxShadow: 1,
-          px: [1, 1, 1],
-          py: [0.75, 0.75, 0.75],
-        }}
-        gap={[1, 1, 2]}
-      >
-        <Box sx={{ width: ["auto", "220px", "250px"], flex: ["1 1 150px", "0 0 auto", "0 0 auto"], minWidth: 0 }}>
-          <SeriSearch onChange={onSelectedSeriChanged} />
-        </Box>
-        <Stack direction={"column"} sx={{ justifyContent: "center", flexShrink: 0 }}>
-          <SeriDurationPicker
-            duration={selectedDuration}
-            onChanged={onSelectedDurationChanged}
-            color="warning"
-          />
-        </Stack>
-        <Stack
-          direction={"column"}
-          sx={{
-            flex: ["1 1 100px", "1 1 auto", 1],
-            minWidth: 0,
-            alignItems: ["flex-start", "center", "center"],
-            justifyItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Typography
-            variant="h5"
-            fontWeight="bold"
-            color="primary"
-            gutterBottom
-            margin={0}
-            padding={0}
-            sx={{
-              fontSize: [
-                selectedSeri ? "1.1em" : "0.95em",
-                selectedSeri ? "1.3em" : "1em",
-                selectedSeri ? "1.5em" : "1.1em",
-              ],
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              maxWidth: "100%",
-            }}
-          >
-            {selectedSeri
-              ? selectedSeri.value
-              : t("page.seri-data-viewer.main.select-seri")}
-          </Typography>
+  const latestRecord = tableSeriData[0] ?? chartSeriData[0] ?? null;
+  const hasGps = Boolean(
+    latestRecord &&
+      latestRecord.latitude != null &&
+      latestRecord.longitude != null &&
+      !(latestRecord.latitude === 0 && latestRecord.longitude === 0)
+  );
+  const formatNum = (val?: number | null, suffix = "") =>
+    val == null ? "—" : `${val}${suffix}`;
 
-          <Typography
-            fontWeight="bold"
-            color={"#333333"}
-            sx={{ display: ["none", "none", "block"] }}
-          >
-            {durationText}
-          </Typography>
-        </Stack>
+  return (
+    <Main
+      sx={{
+        backgroundColor: "#f4f6f8",
+        px: [1, 1.5, 2],
+        py: [1, 1.5, 1.5],
+        display: "flex",
+        flexDirection: "column",
+        gap: 1.5,
+      }}
+    >
+      {/* Balanced sticky Toolbar Card */}
+      <Paper
+        elevation={0}
+        component="section"
+        sx={{
+          position: "sticky",
+          top: [4, 8, 8],
+          zIndex: 100,
+          borderRadius: "12px",
+          border: "1px solid #e2e8f0",
+          backgroundColor: "rgba(255, 255, 255, 0.96)",
+          backdropFilter: "blur(6px)",
+          boxShadow: "0 2px 10px rgba(15, 23, 42, 0.05)",
+          px: [1.25, 1.5, 2],
+          py: [1, 1, 1],
+          display: "grid",
+          gridTemplateColumns: ["1fr auto", "1fr auto", "1fr auto 1fr"],
+          alignItems: "center",
+          gap: [1, 1.25, 2],
+        }}
+      >
+        {/* Left: Search + Time Picker (desktop) */}
         <Stack
-          direction={"row"}
-          sx={{ ml: "auto", alignItems: "center" }}
+          direction="row"
+          alignItems="center"
+          gap={1}
+          sx={{ minWidth: 0, gridColumn: ["1 / 2", "1 / 2", "1 / 2"] }}
+        >
+          <Box sx={{ flex: [1, 1, "0 0 240px"], minWidth: 0 }}>
+            <SeriSearch onChange={onSelectedSeriChanged} />
+          </Box>
+          <Box sx={{ display: ["none", "none", "flex"], flexShrink: 0 }}>
+            <SeriDurationPicker
+              duration={selectedDuration}
+              onChanged={onSelectedDurationChanged}
+              color="warning"
+            />
+          </Box>
+        </Stack>
+
+        {/* Right: Action buttons (desktop) / Utils (mobile) */}
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gridColumn: ["2 / 3", "2 / 3", "3 / 4"],
+            gridRow: ["1 / 2", "1 / 2", "1 / 2"],
+          }}
           gap={0.5}
         >
           <Tooltip
             title={t("page.seri-data-viewer.main.move-to-table")}
-            sx={{
-              display: ["none", "none", "block", "block"],
-            }}
+            sx={{ display: ["none", "none", "inline-flex"] }}
           >
             <IconButton
               color="secondary"
+              size="small"
               onClick={() => scrollTo("#seri-table")}
+              sx={{ border: "1px solid #e2e8f0", borderRadius: "8px", p: 0.75 }}
             >
-              <DatasetOutlined />
+              <DatasetOutlined fontSize="small" />
             </IconButton>
           </Tooltip>
           <Tooltip
             title={t("page.seri-data-viewer.main.move-to-line-chart")}
-            sx={{
-              display: ["none", "none", "block", "block"],
-            }}
+            sx={{ display: ["none", "none", "inline-flex"] }}
           >
-            <IconButton color="primary" onClick={openAndScrollToChart}>
-              <ShowChartOutlined />
+            <IconButton
+              color="primary"
+              size="small"
+              onClick={openAndScrollToChart}
+              sx={{ border: "1px solid #e2e8f0", borderRadius: "8px", p: 0.75 }}
+            >
+              <ShowChartOutlined fontSize="small" />
             </IconButton>
           </Tooltip>
           <DownloadSeriDataButton
@@ -478,7 +498,10 @@ export default function SeriDataViewer() {
             color="info"
             disabled={selectedSeri == null || !hasPermission}
             sx={{
-              display: ["none", "none", "block", "block"],
+              display: ["none", "none", "inline-flex"],
+              border: "1px solid #e2e8f0",
+              borderRadius: "8px",
+              p: 0.75,
             }}
           />
           <SharePageButton
@@ -490,7 +513,10 @@ export default function SeriDataViewer() {
             )}
             color="success"
             sx={{
-              display: ["none", "none", "block", "block"],
+              display: ["none", "none", "inline-flex"],
+              border: "1px solid #e2e8f0",
+              borderRadius: "8px",
+              p: 0.75,
             }}
           />
           <SeriDataViewerUtils
@@ -506,96 +532,411 @@ export default function SeriDataViewer() {
             }}
             color="secondary"
             sx={{
-              display: ["block", "block", "none", "none"],
+              display: ["inline-flex", "inline-flex", "none"],
             }}
           />
         </Stack>
-      </Stack>
-      {/* Content */}
-      <Stack
-        direction={"row"}
-        gap={1}
+
+        {/* Center: Device badge + Duration (dead center on desktop, neat row 2 on mobile) */}
+        <Stack
+          direction="column"
+          alignItems={["stretch", "stretch", "center"]}
+          justifyContent="center"
+          gap={0.5}
+          sx={{
+            gridColumn: ["1 / 3", "1 / 3", "2 / 3"],
+            gridRow: ["2 / 3", "2 / 3", "1 / 2"],
+            minWidth: 0,
+            borderTop: ["1px solid #f1f5f9", "1px solid #f1f5f9", "none"],
+            pt: [0.75, 0.75, 0],
+          }}
+        >
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent={["space-between", "space-between", "center"]}
+            gap={1}
+            sx={{ minWidth: 0 }}
+          >
+            <Chip
+              label={
+                selectedSeri
+                  ? `Thiết bị ${selectedSeri.value}`
+                  : t("page.seri-data-viewer.main.select-seri")
+              }
+              color="primary"
+              size="small"
+              sx={{
+                fontWeight: 700,
+                fontSize: ["0.8rem", "0.85rem", "0.9rem"],
+                height: 28,
+                borderRadius: "8px",
+                flexShrink: 0,
+              }}
+            />
+            <Stack
+              direction="row"
+              alignItems="center"
+              gap={0.5}
+              sx={{
+                display: ["flex", "flex", "none"],
+                minWidth: 0,
+                flex: 1,
+                justifyContent: "flex-end",
+              }}
+            >
+              <SeriDurationPicker
+                duration={selectedDuration}
+                onChanged={onSelectedDurationChanged}
+                color="warning"
+                size="small"
+                sx={{ flexShrink: 0, p: 0.5 }}
+              />
+              <Typography
+                variant="caption"
+                fontWeight={600}
+                color="#475569"
+                noWrap
+                sx={{ fontSize: "0.72rem", minWidth: 0 }}
+              >
+                {durationText}
+              </Typography>
+            </Stack>
+          </Stack>
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={0.5}
+            sx={{ display: ["none", "none", "flex"], minWidth: 0 }}
+          >
+            <AccessTimeRounded sx={{ fontSize: 14, color: "#64748b" }} />
+            <Typography
+              variant="caption"
+              fontWeight={600}
+              color="#475569"
+              noWrap
+              sx={{ fontSize: "0.8rem" }}
+            >
+              {durationText}
+            </Typography>
+          </Stack>
+        </Stack>
+      </Paper>
+
+      {/* Compact KPI Summary Strip */}
+      <Box
         sx={{
-          height: ["unset", "unset", "500px"],
-          display: ["flex", "flex", "flex"],
-          flexDirection: ["column", "column", "row"],
+          display: "grid",
+          gridTemplateColumns: [
+            "repeat(2, minmax(0, 1fr))",
+            "repeat(3, minmax(0, 1fr))",
+            "repeat(5, minmax(0, 1fr))",
+          ],
+          gap: [1, 1.25, 1.5],
         }}
-        id={"seri-table"}
       >
-        <Box
-          boxShadow={1}
+        {[
+          {
+            label: "Suất liều (draDoseRate)",
+            value: formatNum(latestRecord?.draDoseRate, " µSv/h"),
+            color: "#0284c7",
+          },
+          {
+            label: "Tổng liều (draDose)",
+            value: formatNum(latestRecord?.draDose, " µSv"),
+            color: "#7c3aed",
+          },
+          {
+            label: "Alpha / Beta / Gamma",
+            value: latestRecord
+              ? `${formatNum(latestRecord.actAlpha)} / ${formatNum(latestRecord.actBeta)} / ${formatNum(latestRecord.actGamma)}`
+              : "—",
+            color: "#0f766e",
+          },
+          {
+            label: "Đo gần nhất",
+            value: latestRecord ? `${latestRecord.hour} ${latestRecord.day}` : "—",
+            color: "#334155",
+          },
+        ].map((item) => (
+          <Paper
+            key={item.label}
+            elevation={0}
+            sx={{
+              borderRadius: "12px",
+              border: "1px solid #e2e8f0",
+              backgroundColor: "#ffffff",
+              px: [1.5, 1.75, 2],
+              py: [1.1, 1.25, 1.25],
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              variant="caption"
+              color="#64748b"
+              fontWeight={600}
+              noWrap
+              display="block"
+            >
+              {item.label}
+            </Typography>
+            <Typography
+              variant="subtitle1"
+              fontWeight={700}
+              noWrap
+              sx={{
+                color: item.color,
+                fontSize: ["0.9rem", "0.95rem", "1rem"],
+                mt: 0.25,
+              }}
+            >
+              {item.value}
+            </Typography>
+          </Paper>
+        ))}
+
+        {/* GPS status KPI card */}
+        <Paper
+          elevation={0}
           sx={{
-            position: "relative",
-            height: ["500px", "500px", "unset"],
-            width: ["100%", "100%", "60%"],
-            maxWidth: ["unset", "unset", "800px"],
+            borderRadius: "12px",
+            border: "1px solid #e2e8f0",
+            backgroundColor: "#ffffff",
+            px: [1.5, 1.75, 2],
+            py: [1.1, 1.25, 1.25],
+            minWidth: 0,
+            gridColumn: ["span 2", "auto", "auto"],
           }}
         >
-          <SeriDataTable
-            data={tableSeriData}
-            onRowSelectionModelChange={onSelectedDataChange}
-            loading={loading}
-          />
-        </Box>
-        <Box
-          boxShadow={1}
-          sx={{
-            width: ["unset", "unset", "600px"],
-            height: ["500px", "500px", "unset"],
-            flex: 1,
-          }}
-        >
-          {/* <SeriDataMap
-            ref={mapRef}
-            seri={selectedSeri}
-            latestData={tableSeriData[0] ?? null}
-          /> */}
-          <SeriDataMapBoxMap
-            ref={mapRef}
-            seri={selectedSeri}
-            latestData={tableSeriData[0] ?? null}
-          />
-        </Box>
-      </Stack>
-      <Stack id={"seri-chart"} sx={{ mt: 1, px: [1, 0], pb: 2 }} gap={1}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Typography variant="subtitle1" fontWeight="bold" color="text.primary">
-            Biểu đồ dữ liệu (actAlpha, actBeta, actGamma, ...)
+          <Typography
+            variant="caption"
+            color="#64748b"
+            fontWeight={600}
+            noWrap
+            display="block"
+          >
+            Trạng thái GPS
           </Typography>
+          <Box sx={{ mt: 0.5 }}>
+            {latestRecord == null ? (
+              <Typography variant="subtitle2" fontWeight={700} color="#64748b">
+                —
+              </Typography>
+            ) : hasGps ? (
+              <Chip
+                icon={<LocationOnRounded sx={{ fontSize: 16 }} />}
+                label={`${latestRecord.latitude}, ${latestRecord.longitude}`}
+                size="small"
+                sx={{
+                  height: 24,
+                  fontWeight: 600,
+                  backgroundColor: "#dcfce7",
+                  color: "#166534",
+                  "& .MuiChip-icon": { color: "#16a34a" },
+                  maxWidth: "100%",
+                }}
+              />
+            ) : (
+              <Chip
+                icon={<LocationOffRounded sx={{ fontSize: 16 }} />}
+                label="Chưa có GPS"
+                size="small"
+                sx={{
+                  height: 24,
+                  fontWeight: 600,
+                  backgroundColor: "#fef3c7",
+                  color: "#92400e",
+                  "& .MuiChip-icon": { color: "#d97706" },
+                }}
+              />
+            )}
+          </Box>
+        </Paper>
+      </Box>
+
+      {/* Mobile Table / Map switcher */}
+      <Box sx={{ display: ["flex", "flex", "none"], justifyContent: "center" }}>
+        <ToggleButtonGroup
+          value={mobileView}
+          exclusive
+          size="small"
+          onChange={(_e, next) => next && setMobileView(next)}
+          sx={{
+            backgroundColor: "#ffffff",
+            borderRadius: "10px",
+            border: "1px solid #e2e8f0",
+            width: "100%",
+            "& .MuiToggleButton-root": {
+              flex: 1,
+              border: "none",
+              textTransform: "none",
+              fontWeight: 600,
+              py: 0.75,
+              borderRadius: "9px !important",
+            },
+            "& .Mui-selected": {
+              backgroundColor: "#e0f2fe !important",
+              color: "#0369a1 !important",
+            },
+          }}
+        >
+          <ToggleButton value="table">
+            <DatasetOutlined fontSize="small" sx={{ mr: 0.75 }} />
+            Bảng dữ liệu
+          </ToggleButton>
+          <ToggleButton value="map">
+            <MapOutlined fontSize="small" sx={{ mr: 0.75 }} />
+            Bản đồ
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+
+      {/* Main split: Table + Mapbox Card (conditional on mobile so both mount at full height) */}
+      <Box
+        id={"seri-table"}
+        sx={{
+          display: "flex",
+          flexDirection: ["column", "column", "row"],
+          gap: 1.5,
+          height: ["auto", "auto", "460px"],
+        }}
+      >
+        {(isDesktop || mobileView === "table") && (
+          <Paper
+            elevation={0}
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              position: "relative",
+              borderRadius: "12px",
+              border: "1px solid #e2e8f0",
+              overflow: "hidden",
+              height: ["420px", "440px", "100%"],
+              width: ["100%", "100%", "58%"],
+              minWidth: 0,
+              backgroundColor: "#ffffff",
+            }}
+          >
+            <SeriDataTable
+              title="Dữ liệu đo"
+              data={tableSeriData}
+              onRowSelectionModelChange={onSelectedDataChange}
+              loading={loading}
+            />
+          </Paper>
+        )}
+        {(isDesktop || mobileView === "map") && (
+          <Paper
+            elevation={0}
+            sx={{
+              display: "block",
+              borderRadius: "12px",
+              border: "1px solid #e2e8f0",
+              overflow: "hidden",
+              height: ["420px", "440px", "100%"],
+              width: ["100%", "100%", "auto"],
+              flex: ["0 0 auto", "0 0 auto", 1],
+              minWidth: 0,
+              backgroundColor: "#ffffff",
+            }}
+          >
+            <SeriDataMapBoxMap
+              ref={mapRef}
+              seri={selectedSeri}
+              latestData={latestRecord}
+            />
+          </Paper>
+        )}
+      </Box>
+
+      {/* Modern Chart Card (lazy-loaded + auto-pausing) */}
+      <Paper
+        id={"seri-chart"}
+        elevation={0}
+        sx={{
+          borderRadius: "12px",
+          border: "1px solid #e2e8f0",
+          backgroundColor: "#ffffff",
+          p: [1.75, 2, 2.25],
+        }}
+      >
+        <Stack
+          direction={["column", "row"]}
+          alignItems={["stretch", "center"]}
+          justifyContent="space-between"
+          gap={1.5}
+        >
+          <Stack direction="row" alignItems="center" gap={1.5} sx={{ minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 42,
+                height: 42,
+                borderRadius: "10px",
+                backgroundColor: "#e0f2fe",
+                color: "#0284c7",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <ShowChartOutlined />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
+                Biểu đồ xu hướng bức xạ
+              </Typography>
+              <Typography variant="body2" color="#64748b" sx={{ fontSize: "0.8rem" }}>
+                actAlpha • actBeta • actGamma • draDose • draDoseRate • neutron
+              </Typography>
+            </Box>
+          </Stack>
           <Button
             variant={showChart ? "outlined" : "contained"}
             color="primary"
-            size="small"
             startIcon={showChart ? <ExpandLess /> : <ShowChartOutlined />}
             onClick={() => setShowChart((prev) => !prev)}
+            sx={{
+              borderRadius: "10px",
+              textTransform: "none",
+              fontWeight: 600,
+              px: 2.25,
+              py: 0.9,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              boxShadow: "none",
+              "&:hover": { boxShadow: "none" },
+            }}
           >
             {showChart ? "Ẩn biểu đồ" : "Xem biểu đồ"}
           </Button>
         </Stack>
         {showChart && (
-          <Suspense
-            fallback={
-              <Stack
-                alignItems="center"
-                justifyContent="center"
-                sx={{ height: 240 }}
-                gap={1}
-              >
-                <CircularProgress size={28} />
-                <Typography variant="body2" color="text.secondary">
-                  Đang tải biểu đồ...
-                </Typography>
-              </Stack>
-            }
-          >
-            <SeriDataLineChart
-              data={chartData}
-              target={targetChartData}
-              onTargetChanged={(val) => setTargetChartData(val)}
-            />
-          </Suspense>
+          <Box sx={{ mt: 2, pt: 2, borderTop: "1px solid #f1f5f9" }}>
+            <Suspense
+              fallback={
+                <Stack
+                  alignItems="center"
+                  justifyContent="center"
+                  sx={{ height: 240 }}
+                  gap={1}
+                >
+                  <CircularProgress size={28} />
+                  <Typography variant="body2" color="text.secondary">
+                    Đang tải biểu đồ...
+                  </Typography>
+                </Stack>
+              }
+            >
+              <SeriDataLineChart
+                data={chartData}
+                target={targetChartData}
+                onTargetChanged={(val) => setTargetChartData(val)}
+              />
+            </Suspense>
+          </Box>
         )}
-      </Stack>
+      </Paper>
     </Main>
   );
 }
