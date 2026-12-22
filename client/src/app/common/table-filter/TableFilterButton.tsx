@@ -113,15 +113,13 @@ export default function TableFilterButton<Data extends IDataRow>({
     <>
       <Box
         sx={{
-          position: "absolute",
-          top: "6px",
-          right: "12px",
-          zIndex: 1,
+          display: "inline-flex",
+          alignItems: "center",
           backgroundColor: "whitesmoke",
           borderRadius: "50%",
-          padding: 0.5,
-          opacity: open ? 1 : 0.5,
-          transition: "opacity 0.3s",
+          padding: 0.25,
+          opacity: open ? 1 : 0.9,
+          transition: "opacity 0.2s",
           "&:hover": {
             opacity: 1,
           },
@@ -131,8 +129,8 @@ export default function TableFilterButton<Data extends IDataRow>({
       >
         <Tooltip title="Lọc">
           <Badge badgeContent={activeCount} color="secondary" showZero>
-            <IconButton onClick={handleClick} color="success">
-              <FilterListOutlined />
+            <IconButton size="small" onClick={handleClick} color="success">
+              <FilterListOutlined fontSize="small" />
             </IconButton>
           </Badge>
         </Tooltip>

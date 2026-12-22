@@ -43,6 +43,7 @@ export default function ManageUser() {
   const { t } = useTranslation();
 
   const [users, setUsers] = useState<IUserExposedDetail[]>([]);
+  const [speedDialOpen, setSpeedDialOpen] = useState<boolean>(false);
 
   const editDialogRef = useRef<IUserDialogRef | null>(null);
   const confirmRemoveDialogRef = useRef<IConfirmDialogRef | null>(null);
@@ -245,9 +246,11 @@ export default function ManageUser() {
 
       <SpeedDial
         ariaLabel="User Actions"
-        sx={{ position: "absolute", bottom: 16, right: 16 }}
+        sx={{ position: "absolute", bottom: 64, right: 16 }}
         icon={<SpeedDialIcon />}
-        open={true}
+        open={speedDialOpen}
+        onOpen={() => setSpeedDialOpen(true)}
+        onClose={() => setSpeedDialOpen(false)}
       >
         <SpeedDialAction
           icon={<Replay color="action" />}

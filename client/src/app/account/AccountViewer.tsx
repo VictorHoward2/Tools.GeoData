@@ -53,6 +53,7 @@ export default function AccountViewer() {
   const [found, setFound] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
+  const [speedDialOpen, setSpeedDialOpen] = useState<boolean>(false);
 
   const socketContext = useSocketContext();
 
@@ -226,10 +227,12 @@ export default function AccountViewer() {
         {/* {data?._id === user?._id && <Button onClick={logout}>Logout</Button>} */}
 
         <SpeedDial
-          ariaLabel="Create new user"
+          ariaLabel="Account actions"
           sx={{ position: "absolute", bottom: 16, right: 16 }}
           icon={<SpeedDialIcon />}
-          open={true}
+          open={speedDialOpen}
+          onOpen={() => setSpeedDialOpen(true)}
+          onClose={() => setSpeedDialOpen(false)}
         >
           <SpeedDialAction
             icon={<Replay color="action" />}

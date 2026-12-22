@@ -47,6 +47,7 @@ export default function ManageBackup() {
   const auth = useAuthContext();
 
   const [loading, setLoading] = useState<boolean>(false);
+  const [speedDialOpen, setSpeedDialOpen] = useState<boolean>(false);
   const [selectedRow, setSelectedRow] = useState<IBackupTableRow | null>(null);
 
   const { addeds, cancels, errors, runnings, successes, pendings, removeds } =
@@ -347,9 +348,11 @@ export default function ManageBackup() {
 
       <SpeedDial
         ariaLabel="Create new backup"
-        sx={{ position: "absolute", bottom: 16, right: 16 }}
+        sx={{ position: "absolute", bottom: 64, right: 16 }}
         icon={<SpeedDialIcon />}
-        open={true}
+        open={speedDialOpen}
+        onOpen={() => setSpeedDialOpen(true)}
+        onClose={() => setSpeedDialOpen(false)}
       >
         <SpeedDialAction
           icon={<Replay color="action" />}

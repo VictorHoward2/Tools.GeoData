@@ -29,6 +29,7 @@ export default function ManageUser() {
 
   const auth = useAuthContext();
   const [loading, setLoading] = useState<boolean>(false);
+  const [speedDialOpen, setSpeedDialOpen] = useState<boolean>(false);
 
   const [selectedRow, setSelectedRow] =
     useState<IAccountRequestTableRow | null>(null);
@@ -194,9 +195,11 @@ export default function ManageUser() {
       />
       <SpeedDial
         ariaLabel="SpeedDialAccountRequestManage"
-        sx={{ position: "absolute", bottom: 16, right: 16 }}
+        sx={{ position: "absolute", bottom: 64, right: 16 }}
         icon={<SpeedDialIcon />}
-        open={true}
+        open={speedDialOpen}
+        onOpen={() => setSpeedDialOpen(true)}
+        onClose={() => setSpeedDialOpen(false)}
       >
         <SpeedDialAction
           icon={<Replay color="action" />}

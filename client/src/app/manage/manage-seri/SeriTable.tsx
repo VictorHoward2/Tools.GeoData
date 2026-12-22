@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import { DataGrid, DataGridProps, GridColDef } from "@mui/x-data-grid";
 import { ISeriExposedDetail } from "../../../api/data";
 import React, { useMemo } from "react";
@@ -64,7 +65,7 @@ const columns: GridColDef[] = [
   {
     field: "phone",
     headerName: i18n.t("page.manage-seri.table.phone"),
-    width: 100,
+    width: 130,
   },
   {
     field: "unit",
@@ -123,34 +124,45 @@ const SeriTable = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
   const { conditions, filtered, updateConditions } = useTableFilter(parseds);
 
   return (
-    <>
-      <TableFilterButton
-        columns={filterColumns}
-        onChanged={updateConditions}
-        conditions={conditions}
-      />
-      <DataGrid
-        ref={ref}
-        {...rest}
-        localeText={datagridI18n}
-        getRowId={(row) => row?._id}
-        rows={filtered}
-        columns={calcColumns}
-        disableColumnFilter
-        sx={{
-          "& .MuiDataGrid-root": {
-            border: "none",
-          },
-          "& .MuiDataGrid-cell": {
-            wordWrap: "break-word",
-            whiteSpace: "normal",
-          },
-          "& .MuiDataGrid-columnHeaderTitle": {
-            fontWeight: "bold",
-          },
-        }}
-      />
-    </>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        width: "100%",
+      }}
+    >
+      <Box sx={{ display: "flex", justifyContent: "flex-end", px: 1.5, py: 0.75 }}>
+        <TableFilterButton
+          columns={filterColumns}
+          onChanged={updateConditions}
+          conditions={conditions}
+        />
+      </Box>
+      <Box sx={{ flex: 1, minHeight: 0 }}>
+        <DataGrid
+          ref={ref}
+          {...rest}
+          localeText={datagridI18n}
+          getRowId={(row) => row?._id}
+          rows={filtered}
+          columns={calcColumns}
+          disableColumnFilter
+          sx={{
+            "& .MuiDataGrid-root": {
+              border: "none",
+            },
+            "& .MuiDataGrid-cell": {
+              wordWrap: "break-word",
+              whiteSpace: "normal",
+            },
+            "& .MuiDataGrid-columnHeaderTitle": {
+              fontWeight: "bold",
+            },
+          }}
+        />
+      </Box>
+    </Box>
   );
 });
 

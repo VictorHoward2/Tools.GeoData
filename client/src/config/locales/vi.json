@@ -278,7 +278,7 @@
                 "action-new-user": "Thêm người dùng",
                 "action-reload": "Tải lại trang",
                 "action-delete-user": "Xóa người dùng",
-                "action-edit-user": "Cập nhập thông tin",
+                "action-edit-user": "Cập nhật thông tin",
                 "action-lock-user": "Khóa người dùng",
                 "action-unlock-user": "Kích hoạt người dùng",
                 "action-logout-user": "Đăng xuất người dùng",
@@ -312,7 +312,7 @@
                 "action-new-seri": "Thêm thiết bị",
                 "action-reload": "Tải lại trang",
                 "action-delete-seri": "Xóa thiết bị",
-                "action-edit-seri": "Cập nhập thông tin"
+                "action-edit-seri": "Cập nhật thông tin"
             },
             "remove-seri-dialog": {
                 "title": "Xác nhận",

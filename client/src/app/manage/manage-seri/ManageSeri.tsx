@@ -31,6 +31,7 @@ export default function ManageSeri() {
 
   const auth = useAuthContext();
   const [loading, setLoading] = useState<boolean>(false);
+  const [speedDialOpen, setSpeedDialOpen] = useState<boolean>(false);
 
   const [selectedRow, setSelectedRow] = useState<ISeriTableRow | null>(null);
 
@@ -174,9 +175,11 @@ export default function ManageSeri() {
 
       <SpeedDial
         ariaLabel="Create new seri"
-        sx={{ position: "absolute", bottom: 16, right: 16 }}
+        sx={{ position: "absolute", bottom: 64, right: 16 }}
         icon={<SpeedDialIcon />}
-        open={true}
+        open={speedDialOpen}
+        onOpen={() => setSpeedDialOpen(true)}
+        onClose={() => setSpeedDialOpen(false)}
       >
         <SpeedDialAction
           icon={<Replay color="action" />}
