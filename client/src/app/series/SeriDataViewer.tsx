@@ -11,10 +11,11 @@ import {
 import { EErrorCode, fetcher, IRequestError } from "../../api";
 import { type ISeriDataRow } from "./SeriDataTable";
 import { format } from "date-fns";
-import { EDateFormat, ESocketEventServer, SOCKET_CHANNEL } from "../../data";
+import { EDateFormat, ESocketEventServer, EUserRole, SOCKET_CHANNEL } from "../../data";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import SeriDataLineChart from "./SeriDataLineChart";
 import { useSocketContext } from "../../contexts/useSocketContext";
+import { useAuthContext } from "../../contexts/useAuthContext";
 import { toast } from "react-toastify";
 import DownloadSeriDataButton from "../common/DownloadSeriDataButton";
 import { useLocation } from "react-router";
@@ -36,6 +37,7 @@ import SeriDataMapBoxMap from "./SeriDataMapBoxMap";
 
 export default function SeriDataViewer() {
   const { t } = useTranslation();
+  const { user } = useAuthContext();
 
   const [selectedSeri, setSelectedSeri] = useState<ISeriExposedSimple | null>(
     null
@@ -117,14 +119,32 @@ export default function SeriDataViewer() {
     socketContext.socket,
   ]);
 
+  const toRows = (data: ISeriDataExposed[]): ISeriDataRow[] =>
+    data.map((d): ISeriDataRow => {
+      const date = new Date(d.time);
+      const day = format(date, EDateFormat.YEAR_MONTH_DAY);
+      const hour = format(date, EDateFormat.HOUR_MINUTE_SECOND);
+      return {
+        ...d,
+        day: day,
+        hour: hour,
+        hourDay: hour + " " + day,
+        date: date.getTime(),
+      };
+    });
+
   const fetchSeriData = async (
     seri: string,
     duration: ISeriDurationPicked,
-    realtime?: boolean
+    realtime?: boolean,
+    fallbackToLatest?: boolean
   ) => {
     try {
       setLoading(true);
       setTableSeriData([]);
+
+      let loadedTableRows: ISeriDataRow[] = [];
+      let loadedChartRows: ISeriDataRow[] = [];
 
       const promises: Promise<unknown>[] = [];
       const tablePromise = fetcher
@@ -136,20 +156,8 @@ export default function SeriDataViewer() {
           to: duration.to ?? undefined,
         })
         .then((data) => {
-          setTableSeriData(
-            data.map((d): ISeriDataRow => {
-              const date = new Date(d.time);
-              const day = format(date, EDateFormat.YEAR_MONTH_DAY);
-              const hour = format(date, EDateFormat.HOUR_MINUTE_SECOND);
-              return {
-                ...d,
-                day: day,
-                hour: hour,
-                hourDay: hour + " " + day,
-                date: date.getTime(),
-              };
-            })
-          );
+          loadedTableRows = toRows(data);
+          setTableSeriData(loadedTableRows);
           setHasPermission(true);
           return true;
         });
@@ -163,55 +171,74 @@ export default function SeriDataViewer() {
             limit: LINE_CHART_MAX_POINTs,
           })
           .then((data) => {
-            setChartSeriData(
-              data.map((d): ISeriDataRow => {
-                const date = new Date(d.time);
-                const day = format(date, EDateFormat.YEAR_MONTH_DAY);
-                const hour = format(date, EDateFormat.HOUR_MINUTE_SECOND);
-                return {
-                  ...d,
-                  day: day,
-                  hour: hour,
-                  hourDay: hour + " " + day,
-                  date: date.getTime(),
-                };
-              })
-            );
+            loadedChartRows = toRows(data);
+            setChartSeriData(loadedChartRows);
             setHasPermission(true);
             return true;
           });
         promises.push(chartRealtimePromise);
       }
 
-      await Promise.all(promises)
-        .catch((error: any) => {
-          const resError = error as IRequestError;
-          switch (resError.code) {
-            case EErrorCode.NO_PERMISSION: {
-              toast.error(t("error.request.no-seri-access", { seri: seri }), {
-                autoClose: false,
-                position: "top-right",
-              });
-              setHasPermission(false);
-              break;
-            }
+      let failed = false;
+      await Promise.all(promises).catch((error: any) => {
+        failed = true;
+        const resError = error as IRequestError;
+        switch (resError.code) {
+          case EErrorCode.NO_PERMISSION: {
+            toast.error(t("error.request.no-seri-access", { seri: seri }), {
+              autoClose: false,
+              position: "top-right",
+            });
+            setHasPermission(false);
+            break;
           }
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+        }
+      });
+
+      // Auto-fallback to latest 24h window when default window has no records
+      if (
+        !failed &&
+        fallbackToLatest &&
+        loadedTableRows.length === 0 &&
+        loadedChartRows.length > 0
+      ) {
+        const latestMs = Math.max(...loadedChartRows.map((d) => d.date));
+        const fallbackDuration: ISeriDurationPicked = {
+          from: latestMs - 24 * 60 * 60 * 1000,
+          to: latestMs,
+        };
+        setSelectedDuration(fallbackDuration);
+        const fallbackData = await fetcher
+          .getSeriDataList(seri, {
+            seri: seri,
+            skip: 0,
+            limit: Number.MAX_SAFE_INTEGER,
+            from: fallbackDuration.from ?? undefined,
+            to: fallbackDuration.to ?? undefined,
+          })
+          .catch(() => null);
+        if (fallbackData != null) {
+          setTableSeriData(toRows(fallbackData));
+          toast.info(
+            "Chưa có dữ liệu 24h gần nhất — đang hiển thị 24h gần mốc dữ liệu mới nhất.",
+            { toastId: "seri-data-latest-fallback", autoClose: 4000 }
+          );
+        }
+      }
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   /**
-   * Restore state
+   * Restore state or auto-select the most recently updated device
    */
   const location = useLocation();
   useEffect(() => {
     const state = location.state as ISeriDataViewerParams | undefined;
-    if (state && state.trusted) {
+    if (state && state.trusted && state.seri) {
       const duration = state.duration;
       const newSelectedDuration: ISeriDurationPicked = {
         from: duration?.from ?? Date.now() - 24 * 60 * 60 * 1000,
@@ -221,24 +248,78 @@ export default function SeriDataViewer() {
       if (state.targetChartData) {
         setTargetChartData(state.targetChartData);
       }
-      if (state.seri) {
-        setSelectedSeri(state.seri as unknown as ISeriExposedSimple);
-        fetchSeriData(state.seri.value, newSelectedDuration);
-      }
+      setSelectedSeri(state.seri as unknown as ISeriExposedSimple);
+      fetchSeriData(
+        state.seri.value,
+        newSelectedDuration,
+        true,
+        duration == null
+      );
+      return;
     }
+
+    if (user == null) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [seriesList, latestList] = await Promise.all([
+          user.role === EUserRole.ADMIN || user.allowAllSeries
+            ? fetcher.searchSeri()
+            : fetcher.getUserSeries(user._id),
+          fetcher.getLatestSeriDataList().catch(() => [] as ISeriDataExposed[]),
+        ]);
+        if (cancelled || !seriesList.length) return;
+
+        const latestTimeBySeriId: Record<string, number> = {};
+        latestList.forEach((d) => {
+          const ms = new Date(d.time).getTime();
+          if (!Number.isNaN(ms)) {
+            latestTimeBySeriId[d.seri] = Math.max(
+              latestTimeBySeriId[d.seri] ?? 0,
+              ms
+            );
+          }
+        });
+
+        let target = seriesList[0];
+        let bestTime = latestTimeBySeriId[target._id] ?? -1;
+        for (const s of seriesList) {
+          const tMs = latestTimeBySeriId[s._id] ?? -1;
+          if (tMs > bestTime) {
+            bestTime = tMs;
+            target = s;
+          }
+        }
+
+        if (cancelled) return;
+        setSelectedSeri(target);
+        fetchSeriData(target.value, selectedDuration, true, true);
+      } catch (error) {
+        console.log(error);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user?._id]);
 
   const onSelectedSeriChanged = (value: ISeriExposedDetail | null) => {
     if (value != null) {
+      const defaultDuration: ISeriDurationPicked = {
+        from: Date.now() - 24 * 60 * 60 * 1000,
+        to: null,
+      };
       setSelectedSeri(value);
-      fetchSeriData(value.value, selectedDuration);
+      setSelectedDuration(defaultDuration);
+      fetchSeriData(value.value, defaultDuration, true, true);
       mapRef.current?.setCenterData(null);
     }
   };
 
   const onSelectedDurationChanged = (value: ISeriDurationPicked) => {
-    const from = value.from ? value.from : Date.now() - 24 * 60 * 60 * 1000;
+    const from = value.from;
     const to = value.to;
 
     setSelectedDuration({
@@ -247,10 +328,15 @@ export default function SeriDataViewer() {
     });
 
     if (selectedSeri != null) {
-      fetchSeriData(selectedSeri.value, {
-        from,
-        to,
-      });
+      fetchSeriData(
+        selectedSeri.value,
+        {
+          from,
+          to,
+        },
+        true,
+        false
+      );
       mapRef.current?.setCenterData(null);
     }
   };
@@ -273,6 +359,8 @@ export default function SeriDataViewer() {
     let text = "";
     if (selectedDuration.from != null) {
       text += format(new Date(selectedDuration.from), EDateFormat.FULL_DATE);
+    } else {
+      text += "Tất cả";
     }
     text += " - ";
     if (selectedDuration.to != null) {

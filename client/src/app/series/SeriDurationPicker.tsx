@@ -7,8 +7,6 @@ import {
   Popover,
   Stack,
   Tooltip,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import {
   DateTimePicker,
@@ -91,45 +89,43 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
       setTo(duration.to ? dayjs(new Date(duration.to)) : null);
     };
 
+    const applyPreset = (picked: ISeriDurationPicked) => {
+      setFrom(picked.from ? dayjs(new Date(picked.from)) : null);
+      setTo(picked.to ? dayjs(new Date(picked.to)) : null);
+      setError("");
+      onChanged && onChanged(picked);
+      handleClose();
+    };
+
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const open = Boolean(anchorEl);
     const id = open ? "simple-popover" : undefined;
 
-    const theme = useTheme();
-    const isSmallScreen = useMediaQuery(theme.breakpoints.down(900));
-
     const tooltipText = useMemo(() => {
       let text = t("common.other.duration") + " ";
-      if (from != null) {
-        text += format(from.toDate(), EDateFormat.FULL_DATE);
+      if (duration.from != null) {
+        text += format(new Date(duration.from), EDateFormat.FULL_DATE);
+      } else {
+        text += "Tất cả";
       }
       text += " - ";
-      if (to != null) {
-        text += format(to.toDate(), EDateFormat.FULL_DATE);
+      if (duration.to != null) {
+        text += format(new Date(duration.to), EDateFormat.FULL_DATE);
       } else {
         text += t("common.other.now");
       }
       return text;
-    }, [from, t, to]);
+    }, [duration.from, duration.to, t]);
 
     return (
       <>
         <Tooltip
           title={tooltipText}
           arrow
-          open={isSmallScreen && !open}
           PopperProps={{
             style: { zIndex: 1200 }, // Behind dialog
-            modifiers: [
-              {
-                name: "offset",
-                options: {
-                  offset: [0, -15],
-                },
-              },
-            ],
           }}
-          placement={isSmallScreen ? "top" : "bottom"}
+          placement="bottom"
         >
           <IconButton ref={ref} {...rest} onClick={handleClick}>
             <TimeIcon />
@@ -146,13 +142,59 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
             horizontal: "center",
           }}
         >
-          <Stack direction={"column"} sx={{ p: 1 }}>
-            <Box component={"h3"}>
+          <Stack direction={"column"} sx={{ p: 1.5, maxWidth: "calc(100vw - 24px)" }}>
+            <Box component={"h3"} sx={{ my: 0.5 }}>
               {t("page.seri-data-viewer.duration-picker.title")}
             </Box>
+            <Stack direction={"row"} gap={0.75} sx={{ flexWrap: "wrap", my: 1 }}>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() =>
+                  applyPreset({
+                    from: Date.now() - 24 * 60 * 60 * 1000,
+                    to: null,
+                  })
+                }
+              >
+                24h
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() =>
+                  applyPreset({
+                    from: Date.now() - 7 * 24 * 60 * 60 * 1000,
+                    to: null,
+                  })
+                }
+              >
+                7 ngày
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() =>
+                  applyPreset({
+                    from: Date.now() - 30 * 24 * 60 * 60 * 1000,
+                    to: null,
+                  })
+                }
+              >
+                30 ngày
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="secondary"
+                onClick={() => applyPreset({ from: null, to: null })}
+              >
+                Tất cả
+              </Button>
+            </Stack>
             <Divider />
             <Box>
-              <Stack direction={"row"} sx={{ my: 1 }} gap={1}>
+              <Stack direction={["column", "row"]} sx={{ my: 1.5 }} gap={1.5}>
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DateTimePicker
                     label={t("page.seri-data-viewer.duration-picker.from")}
@@ -170,12 +212,12 @@ const SeiDurationPicker = forwardRef<HTMLButtonElement, IProps>(
                   />
                 </LocalizationProvider>
               </Stack>
-              <Box sx={{ height: "30px", pt: "5px" }}>
+              <Box sx={{ minHeight: "24px" }}>
                 {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
               </Box>
             </Box>
             <Divider />
-            <Stack direction={"row"} sx={{ justifyContent: "end", pt: 1 }}>
+            <Stack direction={"row"} sx={{ justifyContent: "end", pt: 1 }} gap={0.5}>
               <Button onClick={handleClose}>{t("common.button.close")}</Button>
               <Button onClick={reset}>{t("common.button.reset")}</Button>
               <Button onClick={apply} variant="contained">
