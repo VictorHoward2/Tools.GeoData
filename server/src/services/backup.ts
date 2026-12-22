@@ -557,7 +557,7 @@ export class BackupService {
     await backup.save();
     // Socket
     BackupService.pingDetailToSocket(backupId, detail);
-    BackupService.pingStatusToSocket(EBackupStatus.ERROR, backup);
+    BackupService.pingStatusToSocket(EBackupStatus.CANCEL, backup);
 
     return backup;
   }
@@ -741,6 +741,7 @@ export class BackupService {
               if (backup.runDate.getTime() < Date.now()) {
                 // Cancel and set detail
                 backup.status = EBackupStatus.CANCEL;
+                backup.updatedAt = new Date();
                 const detail: IBackupDetail<IBackupDetailDataCancel> = {
                   type: EBackupDetailType.CANCEL,
                   data: {
@@ -757,10 +758,15 @@ export class BackupService {
                     time: backup.updatedAt.getTime(),
                   });
                 });
+                logger.info(
+                  `[BACKUP] Scheduled pending backup ${backup.date} (cat ${backup.category}) at ${backup.runDate.toISOString()}`
+                );
               }
+              break;
             }
             case EBackupStatus.RUNNING: {
               backup.status = EBackupStatus.CANCEL;
+              backup.updatedAt = new Date();
               const detail: IBackupDetail<IBackupDetailDataCancel> = {
                 type: EBackupDetailType.CANCEL,
                 data: {
@@ -770,6 +776,7 @@ export class BackupService {
               };
               backup.details.push(JSON.stringify(detail));
               await backup.save();
+              break;
             }
           }
         } catch (error) {
