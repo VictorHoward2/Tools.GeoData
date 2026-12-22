@@ -195,7 +195,7 @@ export default function SeriDataViewer() {
         }
       });
 
-      // Auto-fallback to latest 24h window when default window has no records
+      // Reuse already-fetched latest records when default 24h window has no rows
       if (
         !failed &&
         fallbackToLatest &&
@@ -203,27 +203,22 @@ export default function SeriDataViewer() {
         loadedChartRows.length > 0
       ) {
         const latestMs = Math.max(...loadedChartRows.map((d) => d.date));
+        const fallbackFrom = latestMs - 24 * 60 * 60 * 1000;
         const fallbackDuration: ISeriDurationPicked = {
-          from: latestMs - 24 * 60 * 60 * 1000,
+          from: fallbackFrom,
           to: latestMs,
         };
         setSelectedDuration(fallbackDuration);
-        const fallbackData = await fetcher
-          .getSeriDataList(seri, {
-            seri: seri,
-            skip: 0,
-            limit: Number.MAX_SAFE_INTEGER,
-            from: fallbackDuration.from ?? undefined,
-            to: fallbackDuration.to ?? undefined,
-          })
-          .catch(() => null);
-        if (fallbackData != null) {
-          setTableSeriData(toRows(fallbackData));
-          toast.info(
-            "Chưa có dữ liệu 24h gần nhất — đang hiển thị 24h gần mốc dữ liệu mới nhất.",
-            { toastId: "seri-data-latest-fallback", autoClose: 4000 }
-          );
-        }
+        const slicedRows = loadedChartRows.filter(
+          (d) => d.date >= fallbackFrom && d.date <= latestMs
+        );
+        setTableSeriData(
+          slicedRows.length > 0 ? slicedRows : loadedChartRows
+        );
+        toast.info(
+          "Chưa có dữ liệu 24h gần nhất — đang hiển thị 24h gần mốc dữ liệu mới nhất.",
+          { toastId: "seri-data-latest-fallback", autoClose: 4000 }
+        );
       }
     } catch (error) {
       console.log(error);

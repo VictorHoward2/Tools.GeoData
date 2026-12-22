@@ -46,21 +46,24 @@ const SeriDataMapBoxMap = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
     }, [targetMode, selectedData, latestData]);
 
     const [markerOpen, setMarkerOpen] = useState(true);
-    const isValidData =
-      seri &&
-      displayData &&
-      displayData.latitude != null &&
-      displayData.longitude != null;
+    const hasValidCoords = (data?: ISeriDataRow | null) =>
+      Boolean(
+        data &&
+          data.latitude != null &&
+          data.longitude != null &&
+          !(data.latitude === 0 && data.longitude === 0)
+      );
+    const isValidData = Boolean(seri && hasValidCoords(displayData));
 
     const updateViewModeByData = useCallback((data: ISeriDataRow | null) => {
-      if (data && data.latitude != null && data.longitude != null) {
-        setCenter({ lat: data.latitude, lng: data.longitude });
+      if (hasValidCoords(data) && data) {
+        setCenter({ lat: data.latitude!, lng: data.longitude! });
         setMarkerOpen(true);
         const map = mapRef.current;
         if (map) {
           map.setCenter({
-            lat: data.latitude,
-            lng: data.longitude,
+            lat: data.latitude!,
+            lng: data.longitude!,
           });
         }
       }
@@ -154,7 +157,7 @@ const SeriDataMapBoxMap = forwardRef<ISeriDataMapRef, ISeriDataMapProps>(
           mapStyle="mapbox://styles/mapbox/streets-v11"
           mapboxAccessToken={MAP_BOX_ACCESS_TOKEN}
         >
-          {isValidData && (
+          {isValidData && seri && displayData && (
             <>
               <Marker
                 longitude={displayData.longitude!}

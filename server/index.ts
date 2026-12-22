@@ -23,6 +23,7 @@ import { runDbInit } from "./src/db/migration";
 import ejs from "ejs";
 import { readFileSync } from "fs";
 import cookieParser from "cookie-parser";
+import compression from "compression";
 import { setupPrimary, createAdapter } from "@socket.io/cluster-adapter";
 import { resolvePath } from "./src/utils";
 import helmet from "helmet";
@@ -161,10 +162,20 @@ if (cluster.isPrimary) {
     next();
   });
 
+  // Enable gzip compression for svg-2m responses only (after sibling proxy middleware)
+  app.use(compression());
+
   // init endpoints
   initRouters(app);
 
-  // Web folder
+  // Web folder (cache hashed Vite assets aggressively; keep index.html fresh)
+  app.use(
+    "/assets",
+    express.static(resolvePath("web", "assets"), {
+      maxAge: "30d",
+      immutable: true,
+    })
+  );
   app.use(express.static(resolvePath("web"), { index: false }));
   app.get("*", (_req, res) => {
     const indexHtml = readFileSync(resolvePath("web", "index.html"), {
@@ -177,6 +188,7 @@ if (cluster.isPrimary) {
       version: packageJson.version,
       name: packageJson.name,
     };
+    res.setHeader("Cache-Control", "no-cache");
     return res.send(
       ejs.render(indexHtml, {
         SERVER_EMBEDDED_DATA: JSON.stringify(embedded),

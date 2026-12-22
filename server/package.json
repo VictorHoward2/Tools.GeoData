@@ -16,9 +16,11 @@
   "dependencies": {
     "@msgpack/msgpack": "^3.1.1",
     "@socket.io/cluster-adapter": "^0.2.2",
+    "@types/compression": "^1.8.1",
     "@yao-pkg/pkg": "^6.4.0",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "date-fns": "^4.1.0",
