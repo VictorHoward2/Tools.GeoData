@@ -129,7 +129,7 @@ export default function Home() {
             flexWrap: ["wrap", "nowrap", "nowrap"],
           }}
         >
-          <Box className="description-wrapper" sx={{ p: [0.75, 1] }}>
+          <Box className="description-wrapper" sx={{ p: [0.5, 1] }}>
             <Box
               component={"h2"}
               sx={{
@@ -141,13 +141,18 @@ export default function Home() {
             >
               {t("page.home.description")}
             </Box>
-            <Stack direction="row" gap={[0.5, 1]}>
+            <Stack direction="row" gap={[0.25, 1]}>
               <Button
                 variant="text"
                 color="error"
                 size="small"
                 startIcon={<Place />}
-                sx={{ textTransform: "none", whiteSpace: "nowrap", px: [0.5, 1] }}
+                sx={{
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                  px: [0.5, 1],
+                  fontSize: ["0.75rem", "0.85rem", "0.875rem"],
+                }}
               >
                 {t("page.home.connecting")}
               </Button>
@@ -156,17 +161,19 @@ export default function Home() {
                 color="info"
                 size="small"
                 startIcon={<Place />}
-                sx={{ textTransform: "none", whiteSpace: "nowrap", px: [0.5, 1] }}
+                sx={{
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                  px: [0.5, 1],
+                  fontSize: ["0.75rem", "0.85rem", "0.875rem"],
+                }}
               >
                 {t("page.home.disconnected")}
               </Button>
             </Stack>
           </Box>
           <Divider sx={{ display: ["none", "none", "block"] }} />
-          <Box
-            className="time-wrapper"
-            sx={{ p: [0.75, 1], fontSize: ["0.85rem", "0.95rem", "inherit"] }}
-          >
+          <Box className="time-wrapper" sx={{ p: [0.5, 1], flexShrink: 0 }}>
             <Timer />
           </Box>
         </Stack>

@@ -68,6 +68,7 @@ const SeriSearch = React.forwardRef<HTMLDivElement, IProps>((props, ref) => {
 
   return (
     <Autocomplete
+      size="small"
       {...rest}
       options={options}
       getOptionLabel={(option) =>

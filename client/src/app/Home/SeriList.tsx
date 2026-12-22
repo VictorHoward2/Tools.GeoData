@@ -29,10 +29,10 @@ export default function SeriesList({
       sx={{
         p: [0.75, 1],
         pt: 0,
-        flex: [0, 0, 1],
+        flex: ["0 0 auto", "0 0 auto", 1],
         overflowY: "auto",
         maxHeight: ["130px", "140px", "unset"],
-        height: ["unset", "unset", 0],
+        height: ["auto", "auto", 0],
       }}
     >
       <Box

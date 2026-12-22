@@ -23,9 +23,12 @@ const Timer: React.FC = () => {
     <Typography
       component="div"
       fontWeight={"bold"}
-      fontSize={"1.6em"}
       color={"#333333"}
       textAlign={"center"}
+      sx={{
+        fontSize: ["0.9rem", "1.05rem", "1.6em"],
+        whiteSpace: "nowrap",
+      }}
     >
       {currentTime}
     </Typography>
