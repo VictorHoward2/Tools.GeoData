@@ -6,22 +6,22 @@ import {
   Avatar,
   Box,
   Button,
-  Chip,
   CircularProgress,
   Paper,
   Stack,
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import { useAuthContext } from "../../../contexts/useAuthContext";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   AccessTimeRounded,
   BusinessRounded,
   CheckCircleOutlineRounded,
-  DeleteOutlineRounded,
+  CloseRounded,
   EmailOutlined,
-  PersonOutlineRounded,
+  HistoryOutlined,
+  ManageAccountsOutlined,
   PhoneOutlined,
   RefreshRounded,
 } from "@mui/icons-material";
@@ -38,18 +38,15 @@ import ReloadRequiredToast, {
 } from "../../common/ReloadRequiredToast";
 import i18n from "../../../config/i18n";
 import { format } from "date-fns";
+import { ERoutePath } from "../../../config/route";
 
 const TOAST_ID = "update.delete.remove.users";
 
-type TStatusFilter = "all" | EUserAccountRequestStatus;
-
 export default function ManageAccountRequest() {
   const { t } = useTranslation();
-  const auth = useAuthContext();
   const isDesktop = useMediaQuery("(min-width:900px)");
 
   const [requests, setRequests] = useState<IAccountRequestExposedDetail[]>([]);
-  const [statusFilter, setStatusFilter] = useState<TStatusFilter>("all");
   const [loading, setLoading] = useState<boolean>(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [confirmMeta, setConfirmMeta] = useState<{
@@ -107,7 +104,10 @@ export default function ManageAccountRequest() {
     fetcher
       .getAccountRequestList({})
       .then((data) => {
-        setRequests([...data].sort((d1, d2) => d2.updatedAt - d1.updatedAt));
+        const pendingOnly = data
+          .filter((d) => d.status === EUserAccountRequestStatus.PENDING)
+          .sort((d1, d2) => d2.updatedAt - d1.updatedAt);
+        setRequests(pendingOnly);
       })
       .finally(() => {
         setLoading(false);
@@ -118,10 +118,10 @@ export default function ManageAccountRequest() {
     loadRequests();
   }, []);
 
-  const handleDelete = (row: IAccountRequestTableRow) => {
+  const handleReject = (row: IAccountRequestTableRow) => {
     setConfirmMeta({
-      title: "Xác nhận xóa yêu cầu",
-      content: `Bạn có chắc muốn xóa yêu cầu đăng ký tài khoản "${row.username}"${row.fullname ? ` (${row.fullname})` : ""}?`,
+      title: "Xác nhận từ chối yêu cầu",
+      content: `Từ chối và hủy yêu cầu đăng ký "${row.username}"${row.fullname ? ` (${row.fullname})` : ""}? Tài khoản này chưa được tạo nên không ảnh hưởng tới người dùng đã duyệt.`,
     });
     confirmDialogRef.current?.openDialog((confirmed) => {
       if (!confirmed) return;
@@ -130,13 +130,13 @@ export default function ManageAccountRequest() {
         .removeAccountRequest(row._id)
         .then(() => {
           setRequests((prev) => prev.filter((item) => item._id !== row._id));
-          toast.success(`Đã xóa yêu cầu "${row.username}".`, {
+          toast.success(`Đã từ chối yêu cầu đăng ký "${row.username}".`, {
             position: "bottom-right",
             autoClose: 3500,
           });
         })
         .catch(() => {
-          toast.error("Không thể xóa yêu cầu. Vui lòng thử lại.", {
+          toast.error("Không thể từ chối yêu cầu. Vui lòng thử lại.", {
             position: "bottom-right",
             autoClose: 4500,
           });
@@ -150,7 +150,7 @@ export default function ManageAccountRequest() {
   const handleApprove = (row: IAccountRequestTableRow) => {
     setConfirmMeta({
       title: "Xác nhận phê duyệt tài khoản",
-      content: `Phê duyệt tài khoản "${row.username}"${row.fullname ? ` (${row.fullname})` : ""}? Người dùng sẽ có thể đăng nhập ngay sau khi duyệt.`,
+      content: `Phê duyệt tài khoản "${row.username}"${row.fullname ? ` (${row.fullname})` : ""}? Tài khoản sẽ chuyển sang Quản lý người dùng và rời khỏi danh sách chờ.`,
     });
     confirmDialogRef.current?.openDialog((confirmed) => {
       if (!confirmed) return;
@@ -158,22 +158,14 @@ export default function ManageAccountRequest() {
       fetcher
         .confirmAccountRequest(row._id)
         .then((data) => {
-          setRequests((prev) =>
-            prev.map((request) =>
-              request._id === data._id
-                ? {
-                    ...request,
-                    ...data,
-                    approvedBy: auth.user,
-                    status: EUserAccountRequestStatus.APPROVED,
-                  }
-                : request
-            )
+          setRequests((prev) => prev.filter((request) => request._id !== data._id));
+          toast.success(
+            `Đã phê duyệt "${row.username}" và chuyển sang Quản lý người dùng.`,
+            {
+              position: "bottom-right",
+              autoClose: 4000,
+            }
           );
-          toast.success(`Đã phê duyệt tài khoản "${row.username}".`, {
-            position: "bottom-right",
-            autoClose: 4000,
-          });
         })
         .catch((error) => {
           const resError = error as IRequestError;
@@ -203,33 +195,12 @@ export default function ManageAccountRequest() {
     });
   };
 
-  const counts = useMemo(() => {
-    let pending = 0;
-    let approved = 0;
-    let rejected = 0;
-    for (const r of requests) {
-      if (r.status === EUserAccountRequestStatus.PENDING) pending++;
-      else if (r.status === EUserAccountRequestStatus.APPROVED) approved++;
-      else if (r.status === EUserAccountRequestStatus.REJECTED) rejected++;
-    }
-    return { total: requests.length, pending, approved, rejected };
-  }, [requests]);
-
-  const filteredRequests = useMemo(() => {
-    if (statusFilter === "all") return requests;
-    return requests.filter((r) => r.status === statusFilter);
-  }, [requests, statusFilter]);
-
   const mobileRows = useMemo((): IAccountRequestTableRow[] => {
-    return filteredRequests.map((request) => ({
+    return requests.map((request) => ({
       ...request,
       createdAtDate: format(new Date(request.createdAt), EDateFormat.FULL_DATE),
-      approvedAtDate: request.approvedAt
-        ? format(new Date(request.approvedAt), EDateFormat.FULL_DATE)
-        : undefined,
-      approvedByName: request.approvedBy?.fullname ?? undefined,
     }));
-  }, [filteredRequests]);
+  }, [requests]);
 
   const reloadButton = (
     <Button
@@ -266,130 +237,73 @@ export default function ManageAccountRequest() {
         gap: 1.5,
       }}
     >
-      {/* Compact KPI Summary Strip */}
-      <Box
-        sx={{
-          flexShrink: 0,
-          display: "grid",
-          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-          gap: [1, 1.25, 1.5],
-        }}
-      >
-        {[
-          {
-            label: "Chờ duyệt",
-            value: `${counts.pending}`,
-            color: "#b45309",
-            bg: counts.pending > 0 ? "#fffbeb" : "#ffffff",
-            border: counts.pending > 0 ? "#fcd34d" : "#e2e8f0",
-          },
-          {
-            label: "Đã duyệt",
-            value: `${counts.approved}`,
-            color: "#15803d",
-            bg: "#ffffff",
-            border: "#e2e8f0",
-          },
-          {
-            label: "Tổng yêu cầu",
-            value: `${counts.total}`,
-            color: "#0284c7",
-            bg: "#ffffff",
-            border: "#e2e8f0",
-          },
-        ].map((item) => (
-          <Paper
-            key={item.label}
-            elevation={0}
-            sx={{
-              borderRadius: "12px",
-              border: `1px solid ${item.border}`,
-              backgroundColor: item.bg,
-              px: [1.5, 1.75, 2],
-              py: [1.1, 1.25, 1.25],
-              minWidth: 0,
-            }}
-          >
-            <Typography
-              variant="caption"
-              color="#64748b"
-              fontWeight={600}
-              noWrap
-              display="block"
-            >
-              {item.label}
-            </Typography>
-            <Typography
-              variant="h6"
-              fontWeight={700}
-              sx={{ color: item.color, lineHeight: 1.25, mt: 0.25 }}
-            >
-              {item.value}
-            </Typography>
-          </Paper>
-        ))}
-      </Box>
-
-      {/* Filter Toolbar Card */}
+      {/* Summary & Quick Links Card */}
       <Paper
         elevation={0}
         sx={{
           flexShrink: 0,
           borderRadius: "12px",
-          border: "1px solid #e2e8f0",
-          backgroundColor: "#ffffff",
-          px: [1.25, 1.5, 2],
-          py: 1,
+          border: requests.length > 0 ? "1px solid #fcd34d" : "1px solid #e2e8f0",
+          backgroundColor: requests.length > 0 ? "#fffbeb" : "#ffffff",
+          px: [1.5, 2],
+          py: [1.25, 1.5],
           display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
+          flexDirection: ["column", "row"],
+          alignItems: ["stretch", "center"],
           justifyContent: "space-between",
-          gap: 1,
+          gap: 1.25,
         }}
       >
-        <Stack direction="row" gap={0.75} sx={{ flexWrap: "wrap" }}>
-          {[
-            { value: "all" as TStatusFilter, label: `Tất cả (${counts.total})` },
-            {
-              value: EUserAccountRequestStatus.PENDING as TStatusFilter,
-              label: `Chờ duyệt (${counts.pending})`,
-            },
-            {
-              value: EUserAccountRequestStatus.APPROVED as TStatusFilter,
-              label: `Đã duyệt (${counts.approved})`,
-            },
-            ...(counts.rejected > 0
-              ? [
-                  {
-                    value: EUserAccountRequestStatus.REJECTED as TStatusFilter,
-                    label: `Từ chối (${counts.rejected})`,
-                  },
-                ]
-              : []),
-          ].map((tab) => {
-            const active = statusFilter === tab.value;
-            return (
-              <Chip
-                key={String(tab.value)}
-                label={tab.label}
-                size="small"
-                clickable
-                onClick={() => setStatusFilter(tab.value)}
-                sx={{
-                  fontWeight: 600,
-                  borderRadius: "8px",
-                  height: 30,
-                  backgroundColor: active ? "#0284c7" : "#f1f5f9",
-                  color: active ? "#ffffff" : "#334155",
-                  "&:hover": {
-                    backgroundColor: active ? "#0369a1" : "#e2e8f0",
-                  },
-                }}
-              />
-            );
-          })}
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            variant="subtitle1"
+            fontWeight={700}
+            color={requests.length > 0 ? "#92400e" : "#0f172a"}
+          >
+            {requests.length > 0
+              ? `Có ${requests.length} yêu cầu đăng ký đang chờ phê duyệt`
+              : "Không có yêu cầu đăng ký nào đang chờ"}
+          </Typography>
+          <Typography variant="caption" color="#64748b">
+            Sau khi duyệt, tài khoản sẽ tự chuyển sang Quản lý người dùng và lưu vết tại Nhật ký hoạt động.
+          </Typography>
+        </Box>
+        <Stack direction="row" gap={0.75} sx={{ flexWrap: "wrap", flexShrink: 0 }}>
+          <Button
+            component={Link}
+            to={ERoutePath.MANAGE_USER}
+            size="small"
+            variant="outlined"
+            startIcon={<ManageAccountsOutlined fontSize="small" />}
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: "8px",
+              bgcolor: "#ffffff",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Quản lý người dùng
+          </Button>
+          <Button
+            component={Link}
+            to={ERoutePath.MANAGE_LOGS}
+            size="small"
+            variant="outlined"
+            color="secondary"
+            startIcon={<HistoryOutlined fontSize="small" />}
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: "8px",
+              bgcolor: "#ffffff",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Nhật ký duyệt
+          </Button>
+          {!isDesktop && reloadButton}
         </Stack>
-        {!isDesktop && reloadButton}
       </Paper>
 
       {/* Desktop DataGrid Card / Mobile Action Cards */}
@@ -406,10 +320,10 @@ export default function ManageAccountRequest() {
           }}
         >
           <AccountRequestTable
-            requests={filteredRequests}
+            requests={requests}
             loading={loading}
             onApprove={handleApprove}
-            onDelete={handleDelete}
+            onDelete={handleReject}
             actionLoadingId={actionLoadingId}
             headerExtra={reloadButton}
           />
@@ -442,15 +356,14 @@ export default function ManageAccountRequest() {
               }}
             >
               <Typography variant="subtitle2" fontWeight={700} color="#334155">
-                Không có yêu cầu nào
+                Tất cả yêu cầu đã được xử lý
               </Typography>
               <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                Hiện không có tài khoản nào trong mục này.
+                Hiện không có tài khoản nào đang chờ phê duyệt.
               </Typography>
             </Paper>
           ) : (
             mobileRows.map((row) => {
-              const isPending = row.status === EUserAccountRequestStatus.PENDING;
               const busy = actionLoadingId === row._id;
               const initial = (row.fullname || row.username || "?")
                 .trim()
@@ -467,9 +380,7 @@ export default function ManageAccountRequest() {
                   elevation={0}
                   sx={{
                     borderRadius: "12px",
-                    border: isPending
-                      ? "1px solid #fcd34d"
-                      : "1px solid #e2e8f0",
+                    border: "1px solid #fcd34d",
                     backgroundColor: "#ffffff",
                     p: 1.75,
                     display: "flex",
@@ -477,7 +388,6 @@ export default function ManageAccountRequest() {
                     gap: 1.25,
                   }}
                 >
-                  {/* Header: Avatar + Name + Status */}
                   <Stack
                     direction="row"
                     alignItems="center"
@@ -494,8 +404,8 @@ export default function ManageAccountRequest() {
                         sx={{
                           width: 38,
                           height: 38,
-                          bgcolor: isPending ? "#fef3c7" : "#e0f2fe",
-                          color: isPending ? "#b45309" : "#0369a1",
+                          bgcolor: "#fef3c7",
+                          color: "#b45309",
                           fontWeight: 700,
                           fontSize: "0.95rem",
                           flexShrink: 0,
@@ -527,7 +437,6 @@ export default function ManageAccountRequest() {
                     </Box>
                   </Stack>
 
-                  {/* Details */}
                   <Stack gap={0.6} sx={{ pl: 0.25 }}>
                     {row.email && (
                       <Stack direction="row" alignItems="center" gap={0.75}>
@@ -563,67 +472,53 @@ export default function ManageAccountRequest() {
                         Tạo: {row.createdAtDate}
                       </Typography>
                     </Stack>
-                    {row.approvedAtDate && (
-                      <Stack direction="row" alignItems="center" gap={0.75}>
-                        <PersonOutlineRounded
-                          sx={{ fontSize: 15, color: "#15803d" }}
-                        />
-                        <Typography variant="caption" color="#15803d">
-                          Duyệt: {row.approvedAtDate}
-                          {row.approvedByName ? ` • ${row.approvedByName}` : ""}
-                        </Typography>
-                      </Stack>
-                    )}
                   </Stack>
 
-                  {/* Explicit Touch-Friendly Action Buttons */}
                   <Stack
                     direction="row"
                     gap={1}
                     sx={{ pt: 0.75, borderTop: "1px solid #f1f5f9" }}
                   >
-                    {isPending && (
-                      <Button
-                        fullWidth
-                        variant="contained"
-                        color="success"
-                        disabled={busy}
-                        startIcon={
-                          busy ? (
-                            <CircularProgress size={16} color="inherit" />
-                          ) : (
-                            <CheckCircleOutlineRounded />
-                          )
-                        }
-                        onClick={() => handleApprove(row)}
-                        sx={{
-                          textTransform: "none",
-                          fontWeight: 700,
-                          borderRadius: "10px",
-                          py: 0.85,
-                          boxShadow: "none",
-                          "&:hover": { boxShadow: "none" },
-                        }}
-                      >
-                        Phê duyệt
-                      </Button>
-                    )}
                     <Button
-                      fullWidth={!isPending}
+                      fullWidth
+                      variant="contained"
+                      color="success"
+                      disabled={busy}
+                      startIcon={
+                        busy ? (
+                          <CircularProgress size={16} color="inherit" />
+                        ) : (
+                          <CheckCircleOutlineRounded />
+                        )
+                      }
+                      onClick={() => handleApprove(row)}
+                      sx={{
+                        textTransform: "none",
+                        fontWeight: 700,
+                        borderRadius: "10px",
+                        py: 0.85,
+                        boxShadow: "none",
+                        "&:hover": { boxShadow: "none" },
+                      }}
+                    >
+                      Phê duyệt
+                    </Button>
+                    <Button
                       variant="outlined"
                       color="error"
                       disabled={busy}
-                      startIcon={<DeleteOutlineRounded />}
-                      onClick={() => handleDelete(row)}
+                      startIcon={<CloseRounded />}
+                      onClick={() => handleReject(row)}
                       sx={{
                         textTransform: "none",
                         fontWeight: 600,
                         borderRadius: "10px",
                         py: 0.85,
-                        minWidth: isPending ? 104 : undefined,
+                        minWidth: 112,
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      Xóa
+                      Từ chối
                     </Button>
                   </Stack>
                 </Paper>

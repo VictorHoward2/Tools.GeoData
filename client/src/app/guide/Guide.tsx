@@ -184,14 +184,14 @@ const GUIDE_SECTIONS: IGuideSection[] = [
     summary:
       "Duyệt hoặc từ chối các yêu cầu đăng ký tài khoản mới trực tiếp trên máy tính lẫn điện thoại.",
     steps: [
-      "Mở menu Quản trị viên → Quản lý tài khoản.",
-      "Dùng các chip lọc nhanh (Tất cả, Chờ duyệt, Đã duyệt) để tìm ngay các tài khoản đang chờ.",
-      "Trên máy tính: bấm nút Duyệt màu xanh hoặc biểu tượng thùng rác ngay trên từng dòng. Trên điện thoại: bấm nút Phê duyệt / Xóa trực tiếp trên thẻ tài khoản.",
-      "Xác nhận trong hộp thoại hiển thị rõ tên đăng nhập trước khi hoàn tất.",
+      "Mở menu Quản trị viên → Quản lý tài khoản (chỉ hiển thị các yêu cầu đang chờ duyệt).",
+      "Trên máy tính và điện thoại đều có nút Duyệt / Phê duyệt (màu xanh) và Từ chối (màu đỏ) rõ ràng ngay trên từng dòng hoặc thẻ.",
+      "Sau khi duyệt, yêu cầu sẽ tự chuyển sang Quản lý người dùng và biến mất khỏi danh sách chờ; lịch sử duyệt được lưu tại Nhật ký hoạt động.",
+      "Nút Từ chối chỉ hủy yêu cầu đăng ký chưa duyệt, không ảnh hưởng tới tài khoản đã duyệt.",
     ],
     image: {
       src: "/images/guide/manage-account.webp",
-      caption: "Nút Duyệt và Xóa đặt ngay trên từng dòng bảng, tự chuyển sang thẻ cảm ứng trên mobile",
+      caption: "Danh sách yêu cầu chờ duyệt với nút Duyệt và Từ chối rõ ràng trên cả máy tính và điện thoại",
     },
   },
   {

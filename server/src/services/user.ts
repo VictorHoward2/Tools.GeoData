@@ -467,8 +467,9 @@ export class UserService {
     request.updatedBy = auth._id;
     request.approvedBy = auth._id;
 
-    await request.save();
     await user.save();
+    // Remove pending request once approved (history is preserved in /manage-logs)
+    await request.deleteOne();
     return {
       request,
       user,
@@ -488,7 +489,7 @@ export class UserService {
 
   public async getAccountRequestList(query: IAccountRequestQuery) {
     const { skip = 0, limit = 20 } = query;
-    return AccountRequest.find()
+    return AccountRequest.find({ status: EUserAccountRequestStatus.PENDING })
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(limit)

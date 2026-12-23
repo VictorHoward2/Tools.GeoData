@@ -3,14 +3,13 @@ import {
   Button,
   Chip,
   CircularProgress,
-  IconButton,
   Stack,
   Tooltip,
   Typography,
 } from "@mui/material";
 import {
   CheckCircleOutlineRounded,
-  DeleteOutlineRounded,
+  CloseRounded,
 } from "@mui/icons-material";
 import { DataGrid, DataGridProps, GridColDef } from "@mui/x-data-grid";
 import { IAccountRequestExposedDetail } from "../../../api/data";
@@ -207,13 +206,12 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
         base.push({
           field: "actions",
           headerName: "Thao tác",
-          width: 165,
+          width: 215,
           sortable: false,
           align: "center",
           headerAlign: "center",
           renderCell: (params) => {
             const row = params.row;
-            const isPending = row.status === EUserAccountRequestStatus.PENDING;
             const busy = actionLoadingId === row._id;
             return (
               <Stack
@@ -223,7 +221,7 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
                 gap={0.75}
                 onClick={(e) => e.stopPropagation()}
               >
-                {onApprove && isPending && (
+                {onApprove && (
                   <Button
                     size="small"
                     variant="contained"
@@ -252,21 +250,26 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
                   </Button>
                 )}
                 {onDelete && (
-                  <Tooltip title="Xóa yêu cầu">
+                  <Tooltip title="Từ chối yêu cầu đăng ký">
                     <span>
-                      <IconButton
+                      <Button
                         size="small"
+                        variant="outlined"
                         color="error"
                         disabled={busy}
+                        startIcon={<CloseRounded sx={{ fontSize: 16 }} />}
                         onClick={() => onDelete(row)}
                         sx={{
-                          border: "1px solid #fecaca",
+                          textTransform: "none",
+                          fontWeight: 600,
                           borderRadius: "8px",
-                          p: 0.5,
+                          px: 1.1,
+                          py: 0.35,
+                          minWidth: 0,
                         }}
                       >
-                        <DeleteOutlineRounded fontSize="small" />
-                      </IconButton>
+                        Từ chối
+                      </Button>
                     </span>
                   </Tooltip>
                 )}
@@ -317,16 +320,6 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
           field: "createdAtDate",
           headerName: i18n.t("page.manage-request.table.created-at"),
           width: 170,
-        },
-        {
-          field: "approvedAtDate",
-          headerName: i18n.t("page.manage-request.table.approved-at"),
-          width: 170,
-        },
-        {
-          field: "approvedByName",
-          headerName: i18n.t("page.manage-request.table.approved-by"),
-          width: 150,
         }
       );
 
@@ -362,7 +355,7 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
               color="text.primary"
               noWrap
             >
-              Yêu cầu đăng ký tài khoản
+              Yêu cầu chờ phê duyệt
             </Typography>
             <Chip
               label={`${filtered.length} yêu cầu`}
