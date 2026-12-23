@@ -344,9 +344,6 @@ export default function ManageLogs() {
               />
             );
           })}
-          <Typography variant="caption" color="#64748b" sx={{ ml: "auto" }}>
-            Chỉ đọc • Không lưu IP, mật khẩu hoặc token
-          </Typography>
         </Stack>
       </Paper>
 
