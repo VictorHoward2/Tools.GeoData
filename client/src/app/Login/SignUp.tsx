@@ -1,16 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
-  TextField,
-  Button,
-  Typography,
-  Card,
+  Alert,
   Box,
-  useTheme,
-  useMediaQuery,
+  Button,
+  Card,
+  CircularProgress,
+  IconButton,
+  InputAdornment,
   Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
+import {
+  VisibilityOffOutlined,
+  VisibilityOutlined,
+} from "@mui/icons-material";
 import { Link } from "react-router-dom";
 import { ERoutePath } from "../../config/route";
 import Main from "../common/Main";
@@ -34,7 +40,7 @@ const validationSchema = Yup.object({
     )
     .max(
       20,
-      i18n.t("error.validation.username.username-at-least-most", {
+      i18n.t("error.validation.username-at-least-most", {
         from: 4,
         to: 20,
       })
@@ -62,7 +68,7 @@ const validationSchema = Yup.object({
   phone: Yup.string()
     .matches(
       /^(?:\+84|0)(?:\d{1,3})[-.\s]?\d{3}[-.\s]?\d{4,5}$/,
-      "error.validation.phone-invalid"
+      i18n.t("error.validation.phone-invalid")
     )
     .required(i18n.t("error.validation.phone-required")),
   fullname: Yup.string()
@@ -86,6 +92,10 @@ const validationSchema = Yup.object({
 const SignUp: React.FC = () => {
   const { t } = useTranslation();
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [formError, setFormError] = useState("");
+
   const formik = useFormik({
     initialValues: {
       username: "",
@@ -97,26 +107,26 @@ const SignUp: React.FC = () => {
     },
     validationSchema,
     onSubmit: async (values, { setSubmitting, setErrors, resetForm }) => {
+      setFormError("");
       try {
-        // Call API
         await fetcher.registerUser({
-          username: values.username,
+          username: values.username.trim(),
           password: values.password,
           avatar: null,
-          email: values.email,
-          phone: values.phone,
-          fullname: values.fullname,
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          fullname: values.fullname.trim(),
           role: EUserRole.USER,
           unit: null,
         });
         toast.success(t("page.signup.success-msg"), {
-          position: "top-right",
+          position: "bottom-right",
           autoClose: false,
         });
         resetForm();
-      } catch (error: any) {
-        const resError = error as IRequestError;
-        switch (resError.code) {
+      } catch (error: unknown) {
+        const resError = error as IRequestError & { status?: number };
+        switch (resError?.code) {
           case EErrorCode.REGISTER_USERNAME_EXISTED: {
             setErrors({ username: t("error.request.username-existed") });
             break;
@@ -126,10 +136,19 @@ const SignUp: React.FC = () => {
             break;
           }
           case EErrorCode.REGISTER_EMAIL_EXISTED: {
-            setErrors({ username: t("error.request.email-existed") });
+            setErrors({ email: t("error.request.email-existed") });
             break;
           }
           default: {
+            if (resError?.status === 429) {
+              setFormError(
+                "Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng đợi ít phút rồi thử lại."
+              );
+            } else {
+              setFormError(
+                "Không thể gửi yêu cầu đăng ký. Vui lòng kiểm tra thông tin và thử lại."
+              );
+            }
             break;
           }
         }
@@ -139,61 +158,67 @@ const SignUp: React.FC = () => {
     },
   });
 
-  const theme = useTheme();
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down("mobile"));
-
   return (
     <Main
       sx={{
         display: "flex",
-        flexDirection: "row",
         justifyContent: "center",
-        alignItems: "flex-start",
+        alignItems: ["flex-start", "center"],
         px: [1.5, 2],
-        py: [1.5, 2],
-        backgroundImage: "url('/images/bg-login.jpg')",
+        py: [1.5, 2.5],
+        backgroundImage:
+          "linear-gradient(135deg, rgba(15, 23, 42, 0.56), rgba(30, 41, 59, 0.44)), url('/images/bg-login.webp')",
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
       }}
     >
       <Card
+        elevation={0}
         sx={{
-          maxWidth: "100%",
-          width: "600px",
-          px: [2, 3],
-          py: 2,
+          width: "100%",
+          maxWidth: 560,
+          borderRadius: "16px",
+          border: "1px solid rgba(255, 255, 255, 0.65)",
+          backgroundColor: "rgba(255, 255, 255, 0.96)",
+          backdropFilter: "blur(10px)",
+          boxShadow: "0 20px 45px rgba(15, 23, 42, 0.25)",
+          px: [2.25, 3.25],
+          py: [2.25, 3],
           maxHeight: "100%",
           overflowY: "auto",
         }}
       >
-        <Typography
-          variant="h4"
-          fontWeight={"bold"}
-          align="center"
-          gutterBottom
-        >
-          {t("common.title.signup")}
-        </Typography>
+        {/* Brand Header */}
+        <Stack alignItems="center" textAlign="center" gap={0.5} sx={{ mb: 2 }}>
+          <Box
+            component="img"
+            src="/images/logo-bchh.png"
+            alt="SVG-2M"
+            sx={{ width: 46, height: 46, objectFit: "contain" }}
+          />
+          <Typography variant="h5" fontWeight={700} color="#0f172a">
+            {t("common.title.signup")}
+          </Typography>
+          <Typography variant="body2" color="#64748b">
+            Tài khoản mới cần được quản trị viên phê duyệt trước khi đăng nhập
+          </Typography>
+        </Stack>
+
+        {formError && (
+          <Alert severity="error" sx={{ mb: 1.75, borderRadius: "10px" }}>
+            {formError}
+          </Alert>
+        )}
 
         {/* Form submission */}
-        <form onSubmit={formik.handleSubmit}>
-          <Box
-            display="flex"
-            flexDirection="column"
-            // gap={0.5}
-            sx={{
-              marginTop: isSmallScreen ? 2 : 4,
-              backgroundColor: isSmallScreen ? "transparent" : "white",
-              borderRadius: isSmallScreen ? 0 : 2,
-            }}
-          >
-            <Stack direction={["column", "row"]} gap={1}>
-              {/* Username field */}
+        <form onSubmit={formik.handleSubmit} noValidate>
+          <Stack gap={0.75}>
+            <Stack direction={["column", "row"]} gap={[0.75, 1.25]}>
               <TextField
                 fullWidth
-                sx={{ marginTop: "0px" }}
-                margin="normal"
+                size="small"
+                autoComplete="username"
                 label={t("page.signup.username")}
                 name="username"
                 value={formik.values.username}
@@ -207,11 +232,10 @@ const SignUp: React.FC = () => {
                 }
               />
 
-              {/* Full Name field */}
               <TextField
                 fullWidth
-                sx={{ marginTop: "0px" }}
-                margin="normal"
+                size="small"
+                autoComplete="name"
                 label={t("page.signup.fullname")}
                 name="fullname"
                 value={formik.values.fullname}
@@ -226,14 +250,13 @@ const SignUp: React.FC = () => {
               />
             </Stack>
 
-            {/* Password field */}
             <TextField
               fullWidth
-              sx={{ marginTop: "0px" }}
-              margin="normal"
+              size="small"
+              autoComplete="new-password"
               label={t("page.signup.password")}
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={formik.values.password}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -241,16 +264,33 @@ const SignUp: React.FC = () => {
               helperText={
                 (formik.touched.password && formik.errors.password) || " "
               }
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                      aria-label="Hiện/ẩn mật khẩu"
+                    >
+                      {showPassword ? (
+                        <VisibilityOffOutlined fontSize="small" />
+                      ) : (
+                        <VisibilityOutlined fontSize="small" />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
 
-            {/* Confirm Password field */}
             <TextField
               fullWidth
-              sx={{ marginTop: "0px" }}
-              margin="normal"
+              size="small"
+              autoComplete="new-password"
               label={t("page.signup.confirm-password")}
               name="confirmPassword"
-              type="password"
+              type={showConfirm ? "text" : "password"}
               value={formik.values.confirmPassword}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -263,59 +303,100 @@ const SignUp: React.FC = () => {
                   formik.errors.confirmPassword) ||
                 " "
               }
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() => setShowConfirm((prev) => !prev)}
+                      edge="end"
+                      aria-label="Hiện/ẩn mật khẩu xác nhận"
+                    >
+                      {showConfirm ? (
+                        <VisibilityOffOutlined fontSize="small" />
+                      ) : (
+                        <VisibilityOutlined fontSize="small" />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
 
-            {/* Email field */}
-            <TextField
-              fullWidth
-              sx={{ marginTop: "0px" }}
-              margin="normal"
-              label={t("page.signup.email")}
-              name="email"
-              type="email"
-              value={formik.values.email}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.email && Boolean(formik.errors.email)}
-              helperText={(formik.touched.email && formik.errors.email) || " "}
-            />
+            <Stack direction={["column", "row"]} gap={[0.75, 1.25]}>
+              <TextField
+                fullWidth
+                size="small"
+                autoComplete="email"
+                label={t("page.signup.email")}
+                name="email"
+                type="email"
+                value={formik.values.email}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.touched.email && Boolean(formik.errors.email)}
+                helperText={(formik.touched.email && formik.errors.email) || " "}
+              />
 
-            {/* Phone field */}
-            <TextField
-              fullWidth
-              sx={{ marginTop: "0px" }}
-              margin="normal"
-              label={t("page.signup.phone")}
-              name="phone"
-              value={formik.values.phone}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.phone && Boolean(formik.errors.phone)}
-              helperText={(formik.touched.phone && formik.errors.phone) || " "}
-            />
+              <TextField
+                fullWidth
+                size="small"
+                autoComplete="tel"
+                label={t("page.signup.phone")}
+                name="phone"
+                value={formik.values.phone}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.touched.phone && Boolean(formik.errors.phone)}
+                helperText={(formik.touched.phone && formik.errors.phone) || " "}
+              />
+            </Stack>
 
-            {/* Submit button */}
             <Button
               type="submit"
               variant="contained"
               color="primary"
               fullWidth
-              disabled={!formik.isValid || formik.isSubmitting}
+              disabled={formik.isSubmitting}
+              startIcon={
+                formik.isSubmitting ? (
+                  <CircularProgress size={18} color="inherit" />
+                ) : undefined
+              }
+              sx={{
+                mt: 0.5,
+                py: 1.1,
+                borderRadius: "10px",
+                textTransform: "none",
+                fontWeight: 700,
+                boxShadow: "none",
+                "&:hover": { boxShadow: "none" },
+              }}
             >
-              {t("common.button.signup")}
+              {formik.isSubmitting ? "Đang gửi yêu cầu..." : t("common.button.signup")}
             </Button>
-          </Box>
+          </Stack>
         </form>
 
         {/* Navigate to login page */}
-        <Typography variant="body2" sx={{ marginTop: 2, textAlign: "center" }}>
-          {t("page.signup.already-have-account-msg")}
-          <Link
+        <Typography
+          variant="body2"
+          color="#475569"
+          sx={{ mt: 2, textAlign: "center" }}
+        >
+          {t("page.signup.already-have-account-msg")}{" "}
+          <Box
+            component={Link}
             to={ERoutePath.LOGIN}
-            style={{ color: "blue", textDecoration: "none" }}
+            sx={{
+              color: "#0284c7",
+              fontWeight: 700,
+              textDecoration: "none",
+              "&:hover": { textDecoration: "underline" },
+            }}
           >
             {t("common.button.login")}
-          </Link>
+          </Box>
         </Typography>
       </Card>
     </Main>
