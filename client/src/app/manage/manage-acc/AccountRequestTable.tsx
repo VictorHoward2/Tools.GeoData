@@ -1,4 +1,17 @@
-import { Box } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import {
+  CheckCircleOutlineRounded,
+  DeleteOutlineRounded,
+} from "@mui/icons-material";
 import { DataGrid, DataGridProps, GridColDef } from "@mui/x-data-grid";
 import { IAccountRequestExposedDetail } from "../../../api/data";
 import React, { useMemo } from "react";
@@ -92,111 +105,233 @@ export interface IAccountRequestTableRow extends IAccountRequestExposedDetail {
   approvedByName?: string;
 }
 
-const columns: GridColDef[] = [
-  {
-    field: "username",
-    headerName: i18n.t("page.manage-request.table.username"),
-    width: 150,
-  },
-  {
-    field: "status",
-    headerName: i18n.t("page.manage-request.table.status"),
-    width: 150,
-    valueFormatter: (value: EUserAccountRequestStatus) => {
-      switch (value) {
-        case EUserAccountRequestStatus.PENDING:
-          return i18n.t("common.constant.request-status.pending");
-        case EUserAccountRequestStatus.APPROVED:
-          return i18n.t("common.constant.request-status.approved");
-        case EUserAccountRequestStatus.REJECTED:
-          return i18n.t("common.constant.request-status.rejected");
-      }
-      return "";
-    },
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "fullname",
-    headerName: i18n.t("page.manage-request.table.fullname"),
-    width: 150,
-  },
-  {
-    field: "role",
-    headerName: i18n.t("page.manage-request.table.role"),
-    width: 120,
-    valueFormatter: (value: EUserRole) => {
-      switch (value) {
-        case EUserRole.ADMIN:
-          return i18n.t("common.constant.user.admin");
-        case EUserRole.USER:
-          return i18n.t("common.constant.user.user");
-      }
-      return "";
-    },
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "email",
-    headerName: i18n.t("page.manage-request.table.email"),
-    width: 180,
-  },
-  {
-    field: "phone",
-    headerName: i18n.t("page.manage-request.table.phone"),
-    width: 100,
-  },
-  {
-    field: "unit",
-    headerName: i18n.t("page.manage-request.table.unit"),
-    width: 250,
-  },
-  {
-    field: "createdAtDate",
-    headerName: i18n.t("page.manage-request.table.created-at"),
-    width: 180,
-  },
-  {
-    field: "approvedAtDate",
-    headerName: i18n.t("page.manage-request.table.approved-at"),
-    width: 180,
-  },
-  {
-    field: "approvedByName",
-    headerName: i18n.t("page.manage-request.table.approved-by"),
-    width: 150,
-  },
-];
+export const renderRequestStatusChip = (status: EUserAccountRequestStatus) => {
+  switch (status) {
+    case EUserAccountRequestStatus.PENDING:
+      return (
+        <Chip
+          label={i18n.t("common.constant.request-status.pending")}
+          size="small"
+          sx={{
+            height: 24,
+            fontWeight: 600,
+            backgroundColor: "#fef3c7",
+            color: "#92400e",
+          }}
+        />
+      );
+    case EUserAccountRequestStatus.APPROVED:
+      return (
+        <Chip
+          label={i18n.t("common.constant.request-status.approved")}
+          size="small"
+          sx={{
+            height: 24,
+            fontWeight: 600,
+            backgroundColor: "#dcfce7",
+            color: "#166534",
+          }}
+        />
+      );
+    case EUserAccountRequestStatus.REJECTED:
+      return (
+        <Chip
+          label={i18n.t("common.constant.request-status.rejected")}
+          size="small"
+          sx={{
+            height: 24,
+            fontWeight: 600,
+            backgroundColor: "#fee2e2",
+            color: "#991b1b",
+          }}
+        />
+      );
+    default:
+      return null;
+  }
+};
 
 interface IProps extends Omit<DataGridProps, "columns"> {
   requests: IAccountRequestExposedDetail[];
+  onApprove?: (row: IAccountRequestTableRow) => void;
+  onDelete?: (row: IAccountRequestTableRow) => void;
+  actionLoadingId?: string | null;
+  headerExtra?: React.ReactNode;
 }
 
 const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
   (props, ref) => {
-    const { requests, ...rest } = props;
+    const {
+      requests,
+      onApprove,
+      onDelete,
+      actionLoadingId,
+      headerExtra,
+      ...rest
+    } = props;
 
     const parseds = useMemo((): IAccountRequestTableRow[] => {
-      const rows: IAccountRequestTableRow[] = [];
-      requests.forEach((request) => {
-        rows.push({
-          ...request,
-          createdAtDate: format(
-            new Date(request.createdAt),
-            EDateFormat.FULL_DATE
-          ),
-          approvedAtDate: request.approvedAt
-            ? format(new Date(request.approvedAt), EDateFormat.FULL_DATE)
-            : undefined,
-          approvedByName: request.approvedBy?.fullname ?? undefined,
-        });
-      });
-
-      return rows;
+      return requests.map((request) => ({
+        ...request,
+        createdAtDate: format(
+          new Date(request.createdAt),
+          EDateFormat.FULL_DATE
+        ),
+        approvedAtDate: request.approvedAt
+          ? format(new Date(request.approvedAt), EDateFormat.FULL_DATE)
+          : undefined,
+        approvedByName: request.approvedBy?.fullname ?? undefined,
+      }));
     }, [requests]);
 
     const { conditions, filtered, updateConditions } = useTableFilter(parseds);
+
+    const columns = useMemo((): GridColDef<IAccountRequestTableRow>[] => {
+      const base: GridColDef<IAccountRequestTableRow>[] = [
+        {
+          field: "username",
+          headerName: i18n.t("page.manage-request.table.username"),
+          width: 150,
+        },
+        {
+          field: "status",
+          headerName: i18n.t("page.manage-request.table.status"),
+          width: 135,
+          align: "center",
+          headerAlign: "center",
+          renderCell: (params) => renderRequestStatusChip(params.row.status),
+        },
+      ];
+
+      if (onApprove || onDelete) {
+        base.push({
+          field: "actions",
+          headerName: "Thao tác",
+          width: 165,
+          sortable: false,
+          align: "center",
+          headerAlign: "center",
+          renderCell: (params) => {
+            const row = params.row;
+            const isPending = row.status === EUserAccountRequestStatus.PENDING;
+            const busy = actionLoadingId === row._id;
+            return (
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="center"
+                gap={0.75}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {onApprove && isPending && (
+                  <Button
+                    size="small"
+                    variant="contained"
+                    color="success"
+                    disabled={busy}
+                    startIcon={
+                      busy ? (
+                        <CircularProgress size={14} color="inherit" />
+                      ) : (
+                        <CheckCircleOutlineRounded sx={{ fontSize: 16 }} />
+                      )
+                    }
+                    onClick={() => onApprove(row)}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: 600,
+                      borderRadius: "8px",
+                      px: 1.25,
+                      py: 0.35,
+                      minWidth: 0,
+                      boxShadow: "none",
+                      "&:hover": { boxShadow: "none" },
+                    }}
+                  >
+                    Duyệt
+                  </Button>
+                )}
+                {onDelete && (
+                  <Tooltip title="Xóa yêu cầu">
+                    <span>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        disabled={busy}
+                        onClick={() => onDelete(row)}
+                        sx={{
+                          border: "1px solid #fecaca",
+                          borderRadius: "8px",
+                          p: 0.5,
+                        }}
+                      >
+                        <DeleteOutlineRounded fontSize="small" />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                )}
+              </Stack>
+            );
+          },
+        });
+      }
+
+      base.push(
+        {
+          field: "fullname",
+          headerName: i18n.t("page.manage-request.table.fullname"),
+          width: 160,
+        },
+        {
+          field: "role",
+          headerName: i18n.t("page.manage-request.table.role"),
+          width: 120,
+          valueFormatter: (value: EUserRole) => {
+            switch (value) {
+              case EUserRole.ADMIN:
+                return i18n.t("common.constant.user.admin");
+              case EUserRole.USER:
+                return i18n.t("common.constant.user.user");
+            }
+            return "";
+          },
+          align: "center",
+          headerAlign: "center",
+        },
+        {
+          field: "email",
+          headerName: i18n.t("page.manage-request.table.email"),
+          width: 200,
+        },
+        {
+          field: "phone",
+          headerName: i18n.t("page.manage-request.table.phone"),
+          width: 130,
+        },
+        {
+          field: "unit",
+          headerName: i18n.t("page.manage-request.table.unit"),
+          width: 220,
+        },
+        {
+          field: "createdAtDate",
+          headerName: i18n.t("page.manage-request.table.created-at"),
+          width: 170,
+        },
+        {
+          field: "approvedAtDate",
+          headerName: i18n.t("page.manage-request.table.approved-at"),
+          width: 170,
+        },
+        {
+          field: "approvedByName",
+          headerName: i18n.t("page.manage-request.table.approved-by"),
+          width: 150,
+        }
+      );
+
+      return base;
+    }, [actionLoadingId, onApprove, onDelete]);
 
     return (
       <Box
@@ -207,13 +342,49 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
           width: "100%",
         }}
       >
-        <Box sx={{ display: "flex", justifyContent: "flex-end", px: 1.5, py: 0.75 }}>
-          <TableFilterButton
-            columns={filterColumns}
-            onChanged={updateConditions}
-            conditions={conditions}
-          />
-        </Box>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{
+            px: 2,
+            py: 1,
+            borderBottom: "1px solid #e2e8f0",
+            backgroundColor: "#fafbfc",
+            flexShrink: 0,
+          }}
+          gap={1}
+        >
+          <Stack direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
+            <Typography
+              variant="subtitle2"
+              fontWeight={700}
+              color="text.primary"
+              noWrap
+            >
+              Yêu cầu đăng ký tài khoản
+            </Typography>
+            <Chip
+              label={`${filtered.length} yêu cầu`}
+              size="small"
+              sx={{
+                height: 22,
+                fontSize: "0.75rem",
+                fontWeight: 600,
+                backgroundColor: "#e0f2fe",
+                color: "#0369a1",
+              }}
+            />
+          </Stack>
+          <Stack direction="row" alignItems="center" gap={1} sx={{ flexShrink: 0 }}>
+            {headerExtra}
+            <TableFilterButton
+              columns={filterColumns}
+              onChanged={updateConditions}
+              conditions={conditions}
+            />
+          </Stack>
+        </Stack>
         <Box sx={{ flex: 1, minHeight: 0 }}>
           <DataGrid
             ref={ref}
@@ -224,15 +395,23 @@ const AccountRequestTable = React.forwardRef<HTMLDivElement, IProps>(
             columns={columns}
             disableColumnFilter
             sx={{
-              "& .MuiDataGrid-root": {
-                border: "none",
+              border: "none",
+              "& .MuiDataGrid-columnHeaders": {
+                backgroundColor: "#f8fafc",
+                borderBottom: "1px solid #e2e8f0",
               },
               "& .MuiDataGrid-cell": {
                 wordWrap: "break-word",
                 whiteSpace: "normal",
+                borderBottom: "1px solid #f1f5f9",
               },
               "& .MuiDataGrid-columnHeaderTitle": {
-                fontWeight: "bold",
+                fontWeight: 700,
+                color: "#334155",
+              },
+              "& .MuiDataGrid-footerContainer": {
+                borderTop: "1px solid #e2e8f0",
+                backgroundColor: "#fafbfc",
               },
             }}
           />

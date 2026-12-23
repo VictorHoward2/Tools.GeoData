@@ -190,7 +190,7 @@ export class UserService {
     }
 
     if (email != null) {
-      const user = await User.findOneByPhone(email);
+      const user = await User.findOneByEmail(email);
       if (user != null) {
         throw new AuthorizationError({
           message: `Email ${email} existed.`,
@@ -228,7 +228,7 @@ export class UserService {
     }
 
     if (email != null) {
-      const user = await User.findOneByPhone(email);
+      const user = await User.findOneByEmail(email);
       if (user != null) {
         throw new AuthorizationError({
           message: `Email ${email} existed.`,
@@ -239,6 +239,7 @@ export class UserService {
 
     const accountRequest = new AccountRequest({
       ...data,
+      password: hashText(data.password),
     });
     return accountRequest.save();
   }
@@ -434,7 +435,7 @@ export class UserService {
     }
 
     if (email !== null) {
-      const user = await User.findOneByPhone(email);
+      const user = await User.findOneByEmail(email);
       if (user != null) {
         throw new AuthorizationError({
           message: `Email ${email} existed.`,
@@ -443,9 +444,14 @@ export class UserService {
       }
     }
 
+    // Preserve backward compatibility for pending requests created before signup hashing
+    const hashedPassword = /^\$2[aby]\$\d{2}\$/.test(request.password)
+      ? request.password
+      : hashText(request.password);
+
     const user = new User({
       username: request.username,
-      password: hashText(request.password),
+      password: hashedPassword,
       avatar: request.avatar,
       email: request.email,
       phone: request.phone,
