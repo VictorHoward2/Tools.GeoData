@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Stack } from "@mui/material";
+import { Box, Button, Divider, Stack, useMediaQuery } from "@mui/material";
 import Main from "../common/Main";
 import { Place } from "@mui/icons-material";
 import Timer from "../common/Timer";
@@ -25,10 +25,13 @@ export default function Home() {
     Record<string, ISeriDataExposed>
   >({});
   const [latestId, setLatestId] = useState<string | null>(null);
+  const [selectedSeriId, setSelectedSeriId] = useState<string | null>(null);
   const { user } = useAuthContext();
   const { socket, connected, joinChannel, leaveChannel } = useSocketContext();
+  const isDesktop = useMediaQuery("(min-width:900px)");
 
   const mapRef = useRef<ISeriMapRef | null>(null);
+  const mapWrapperRef = useRef<HTMLDivElement | null>(null);
 
   // Get all series
   useEffect(() => {
@@ -88,11 +91,18 @@ export default function Home() {
   }, [socket, connected, joinChannel, leaveChannel]);
 
   const onSeriClick = (seri: ISeriExposedSimple) => {
+    setSelectedSeriId(seri._id);
     const map = mapRef.current;
     if (map == null) return;
     const data = seriIdToData[seri._id];
     if (data != null) {
       map.setCenterData(data, true);
+      if (!isDesktop) {
+        mapWrapperRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
     }
   };
 
@@ -117,6 +127,7 @@ export default function Home() {
         <SeriesList
           series={series}
           seriIdToData={seriIdToData}
+          selectedSeriId={selectedSeriId}
           onSeriClick={onSeriClick}
         />
         <Divider />
@@ -179,6 +190,7 @@ export default function Home() {
         </Stack>
       </Stack>
       <Box
+        ref={mapWrapperRef}
         className="right-wrapper"
         sx={{
           flex: 1,
@@ -193,6 +205,7 @@ export default function Home() {
           latestId={latestId}
           seriIdToData={seriIdToData}
           series={series}
+          onSelectSeri={setSelectedSeriId}
         />
       </Box>
     </Main>

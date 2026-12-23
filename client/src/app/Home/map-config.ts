@@ -4,6 +4,7 @@ export interface ISeriMapProps {
   series: ISeriExposedSimple[];
   seriIdToData: Record<string, ISeriDataExposed>;
   latestId: string | null;
+  onSelectSeri?: (seriId: string) => void;
 }
 
 export interface ISeriMapRef {

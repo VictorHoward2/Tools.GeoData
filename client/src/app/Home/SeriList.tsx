@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 interface IProps {
   series: ISeriExposedSimple[];
   seriIdToData: Record<string, ISeriDataExposed>;
+  selectedSeriId?: string | null;
   onSeriClick?: (seri: ISeriExposedSimple) => void;
 }
 
@@ -19,6 +20,7 @@ const isNewData = (data?: ISeriDataExposed): boolean => {
 export default function SeriesList({
   seriIdToData,
   series,
+  selectedSeriId,
   onSeriClick,
 }: IProps) {
   const { t } = useTranslation();
@@ -60,18 +62,31 @@ export default function SeriesList({
         }}
       >
         {series.map((seri) => {
+          const isSelected = selectedSeriId === seri._id;
           return (
             <Button
               key={seri._id}
-              variant="text"
+              variant={isSelected ? "contained" : "text"}
               size="small"
               className={isNewData(seriIdToData[seri._id]) ? "blink" : ""}
               sx={{
-                display: ["inline-flex", "inline-flex", "block"],
+                display: ["inline-flex", "inline-flex", "flex"],
+                justifyContent: ["center", "center", "flex-start"],
                 textAlign: ["center", "center", "left"],
                 width: ["auto", "auto", "100%"],
                 minWidth: ["unset", "unset", "64px"],
-                px: [1, 1.5, 1],
+                px: [1, 1.5, 1.25],
+                py: [0.4, 0.5, 0.65],
+                mb: [0, 0, 0.35],
+                borderRadius: "8px",
+                fontWeight: isSelected ? 700 : 500,
+                boxShadow: "none",
+                backgroundColor: isSelected ? "#e0f2fe" : undefined,
+                color: isSelected ? "#0369a1" : undefined,
+                "&:hover": {
+                  boxShadow: "none",
+                  backgroundColor: isSelected ? "#bae6fd" : "#f1f5f9",
+                },
               }}
               onClick={() => onSeriClick && onSeriClick(seri)}
               disabled={seriIdToData[seri._id] == null}
