@@ -269,25 +269,22 @@ const Sidebar: React.FC = () => {
 
           <Divider />
 
-          <Link
-            to={"/docs/huong-dan-su-dung.pdf"}
-            target="_blank"
-            style={{ textDecoration: "none" }}
+          <Button
+            component={Link}
+            to={ERoutePath.GUIDE}
+            onClick={() => setDrawerOpen(false)}
+            fullWidth
+            sx={{
+              display: "flex",
+              justifyContent: "flex-start",
+              alignItems: "center",
+              my: 1,
+            }}
+            startIcon={<InfoOutlined />}
+            color="primary"
           >
-            <Button
-              fullWidth
-              sx={{
-                display: "flex",
-                justifyContent: "flex-start",
-                alignItems: "center",
-                my: 1
-              }}
-              startIcon={<InfoOutlined />}
-              color="primary"
-            >
-              {t("common.title.guide")}
-            </Button>
-          </Link>
+            {t("common.title.guide")}
+          </Button>
 
           <Divider />
 
