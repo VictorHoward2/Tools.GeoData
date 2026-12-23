@@ -105,6 +105,27 @@ export const initRouters = (app: Express) => {
     limit(),
     seriDataControllerInstance.registerData
   );
+  // Re-authenticate admin before deleting measurement data (max 5 attempts / min)
+  userRouter.post(
+    ROUTES.DATA_DELETE_REAUTH,
+    limit(5, 60 * 1000),
+    requireAuth(EUserRole.ADMIN),
+    seriDataControllerInstance.verifyDeleteReauth
+  );
+  // Count seri data matching filter (admin delete preview)
+  userRouter.get(
+    ROUTES.SERIES_SERI_DATA_COUNT,
+    limit(),
+    requireAuth(EUserRole.ADMIN),
+    seriDataControllerInstance.countSeriData
+  );
+  // Delete seri data (admin + reauth token + exact seri confirmation)
+  userRouter.delete(
+    ROUTES.SERIES_SERI_DATA,
+    limit(5, 10 * 1000),
+    requireAuth(EUserRole.ADMIN),
+    seriDataControllerInstance.deleteSeriData
+  );
   // Get seri data by seri value and filter
   userRouter.get(
     ROUTES.SERIES_SERI_DATA,

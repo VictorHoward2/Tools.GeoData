@@ -24,6 +24,7 @@ import {
   AccountCircleOutlined,
   AddTaskOutlined,
   BackupOutlined,
+  DeleteSweepOutlined,
   DeviceThermostatOutlined,
   SettingsBackupRestoreOutlined,
   InfoOutlined,
@@ -91,6 +92,11 @@ const menuItems: MenuItem[] = [
         title: "common.title.manage-backup",
         path: ERoutePath.MANAGE_BACKUP,
         icon: <BackupOutlined sx={{ color: "text.warning" }} />,
+      },
+      {
+        title: "common.title.manage-data",
+        path: ERoutePath.MANAGE_DATA,
+        icon: <DeleteSweepOutlined sx={{ color: "error.main" }} />,
       },
       {
         title: "common.title.manage-import",

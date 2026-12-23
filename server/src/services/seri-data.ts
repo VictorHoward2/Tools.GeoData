@@ -76,6 +76,49 @@ export class SeriDataService {
       .exec();
   }
 
+  async countData(seriValue: string, query: Pick<ISeriDataQuery, "from" | "to">) {
+    const { from, to } = query;
+    const filter: FilterQuery<ISeriData> = {};
+
+    if (from || to) {
+      filter.time = {};
+      if (from) {
+        filter.time.$gte = from;
+      }
+      if (to) {
+        filter.time.$lte = to;
+      }
+    }
+
+    const SeriDataModel = SeriDataService.getSeriDataModel(seriValue);
+    return SeriDataModel.countDocuments(filter).exec();
+  }
+
+  async removeDataByFilter(
+    seri: ISeriDocument,
+    query: Pick<ISeriDataQuery, "from" | "to">
+  ) {
+    const { from, to } = query;
+    const filter: FilterQuery<ISeriData> = {};
+
+    if (from || to) {
+      filter.time = {};
+      if (from) {
+        filter.time.$gte = from;
+      }
+      if (to) {
+        filter.time.$lte = to;
+      }
+    }
+
+    const model = SeriDataService.getSeriDataModel(seri.value);
+    const result = await model.deleteMany(filter).exec();
+
+    // Update latest cache immediately so Home map stops showing deleted records
+    await this.updateLatestDataBySeriId(seri._id.toString());
+    return result.deletedCount ?? 0;
+  }
+
   async removeAllBySeri(seriValue: string) {
     const SeriDataModel = SeriDataService.getSeriDataModel(seriValue);
 

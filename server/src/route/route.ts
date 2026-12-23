@@ -12,7 +12,9 @@ export const ROUTES = {
   REQUESTS_REQUEST: "/requests/:requestId",
 
   NEW_DATA: "/data",
+  DATA_DELETE_REAUTH: "/data/delete-reauth",
   SERIES_SERI_DATA: "/series/:seri/data",
+  SERIES_SERI_DATA_COUNT: "/series/:seri/data/count",
   SERIES_DATA_LATEST: "/series/data/latest",
   SERIES_DATA: "/series/data",
 

@@ -15,8 +15,11 @@ import {
   EUserRole,
   InvalidDataError,
   ISeriData,
+  ResourceNotFoundError,
   toNotFoundError,
 } from "../data";
+import { User } from "../db/model";
+import { compareHash, generateToken, verifyToken } from "../utils";
 import {
   IRestoreSeriDataOptions,
   ISeriDataQuery,
@@ -304,6 +307,221 @@ export class SeriDataController extends Controller {
       analyze.reject += reject;
 
       return Controller.sendJsonData(res, analyze);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  public async verifyDeleteReauth(
+    req: Request<{}, {}, { password?: unknown }, {}>,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const password = req.body?.password;
+      if (typeof password !== "string" || password.length === 0) {
+        return next(
+          new InvalidDataError({
+            errCode: EInternalErrorCode.FIELD_NOT_FOUND,
+            message: "Password is required.",
+          })
+        );
+      }
+
+      const user = await User.findById(req.authContext._id);
+      if (!user || !user.active || user.role !== EUserRole.ADMIN) {
+        return next(
+          new AuthorizationError({
+            errCode: EInternalErrorCode.NO_PERMISSION,
+            message: "No permission.",
+          })
+        );
+      }
+
+      const isMatch = compareHash(password, user.password);
+      if (!isMatch) {
+        return next(
+          new AuthorizationError({
+            errCode: EInternalErrorCode.LOGIN_PASSWORD_INCORRECT,
+            message: "Password incorrect.",
+          })
+        );
+      }
+
+      const expiresInMs = 10 * 60 * 1000;
+      const reauthToken = generateToken(
+        {
+          purpose: "DELETE_SERI_DATA",
+          userId: user._id.toString(),
+        },
+        "10m"
+      );
+
+      return Controller.sendJsonData(res, {
+        reauthToken,
+        expiresAt: Date.now() + expiresInMs,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  private static parseOptionalRange(query: {
+    from?: string | null;
+    to?: string | null;
+  }): { from?: Date; to?: Date } {
+    const from =
+      query.from != null && query.from !== ""
+        ? new Date(assertNumber(query.from))
+        : undefined;
+    const to =
+      query.to != null && query.to !== ""
+        ? new Date(assertNumber(query.to))
+        : undefined;
+
+    if (from && Number.isNaN(from.getTime())) {
+      throw new InvalidDataError({
+        errCode: EInternalErrorCode.INVALID_FORMAT,
+        message: "Invalid from timestamp.",
+      });
+    }
+    if (to && Number.isNaN(to.getTime())) {
+      throw new InvalidDataError({
+        errCode: EInternalErrorCode.INVALID_FORMAT,
+        message: "Invalid to timestamp.",
+      });
+    }
+    if (from && to && from.getTime() > to.getTime()) {
+      throw new InvalidDataError({
+        errCode: EInternalErrorCode.INVALID_FORMAT,
+        message: "From timestamp cannot be greater than to timestamp.",
+      });
+    }
+    return { from, to };
+  }
+
+  public async countSeriData(
+    req: Request<{ seri?: string }, {}, {}, { from?: string; to?: string }>,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const seriValue = assertString(req.params.seri);
+      const { from, to } = SeriDataController.parseOptionalRange(req.query);
+
+      const seri = await SeriService.instance.getSeri(seriValue);
+      if (seri == null) {
+        return next(
+          new ResourceNotFoundError({
+            errCode: EInternalErrorCode.NO_SERI_VALUE_FOUND,
+            message: `Seri ${seriValue} not found.`,
+          })
+        );
+      }
+
+      const count = await seriDataServiceInstance.countData(seri.value, {
+        from,
+        to,
+      });
+
+      return Controller.sendJsonData(res, {
+        seri: seri.value,
+        count,
+        from: from?.getTime() ?? null,
+        to: to?.getTime() ?? null,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  public async deleteSeriData(
+    req: Request<
+      { seri?: string },
+      {},
+      { confirmText?: unknown; from?: string | number | null; to?: string | number | null },
+      { from?: string; to?: string; confirmText?: string }
+    >,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const reauthHeader = req.header("x-reauth-token");
+      if (!reauthHeader) {
+        return next(
+          new AuthorizationError({
+            errCode: EInternalErrorCode.TOKEN_MISSING,
+            message: "Re-authentication token is required.",
+          })
+        );
+      }
+
+      const decoded = verifyToken(reauthHeader);
+      if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        decoded.data?.purpose !== "DELETE_SERI_DATA" ||
+        decoded.data?.userId !== req.authContext._id
+      ) {
+        return next(
+          new AuthorizationError({
+            errCode: EInternalErrorCode.TOKEN_INVALID,
+            message: "Re-authentication token invalid or expired.",
+          })
+        );
+      }
+
+      const seriValue = assertString(req.params.seri);
+      const seri = await SeriService.instance.getSeri(seriValue);
+      if (seri == null) {
+        return next(
+          new ResourceNotFoundError({
+            errCode: EInternalErrorCode.NO_SERI_VALUE_FOUND,
+            message: `Seri ${seriValue} not found.`,
+          })
+        );
+      }
+
+      const confirmTextRaw = req.body?.confirmText ?? req.query?.confirmText;
+      if (typeof confirmTextRaw !== "string" || confirmTextRaw.trim() !== seri.value) {
+        return next(
+          new InvalidDataError({
+            errCode: EInternalErrorCode.INVALID_FORMAT,
+            message: "Confirmation text must match device seri.",
+          })
+        );
+      }
+
+      const fromRaw = req.body?.from ?? req.query?.from;
+      const toRaw = req.body?.to ?? req.query?.to;
+      const { from, to } = SeriDataController.parseOptionalRange({
+        from: fromRaw != null ? String(fromRaw) : null,
+        to: toRaw != null ? String(toRaw) : null,
+      });
+
+      const deletedCount = await seriDataServiceInstance.removeDataByFilter(seri, {
+        from,
+        to,
+      });
+
+      console.log(
+        "[DATA_DELETE]",
+        JSON.stringify({
+          userId: req.authContext._id,
+          seri: seri.value,
+          from: from?.toISOString() ?? null,
+          to: to?.toISOString() ?? null,
+          deletedCount,
+          at: new Date().toISOString(),
+        })
+      );
+
+      return Controller.sendJsonData(res, {
+        seri: seri.value,
+        deletedCount,
+        from: from?.getTime() ?? null,
+        to: to?.getTime() ?? null,
+      });
     } catch (error) {
       return next(error);
     }

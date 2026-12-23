@@ -18,7 +18,9 @@ export enum EApiEndpoint {
   REQUESTS_REQUEST = "/api/requests/:requestId",
 
   NEW_DATA = "/api/new-data",
+  DATA_DELETE_REAUTH = "/api/data/delete-reauth",
   SERIES_SERI_DATA = "/api/series/:seri/data",
+  SERIES_SERI_DATA_COUNT = "/api/series/:seri/data/count",
   SERIES_DATA_LATEST = "api/series/data/latest",
   SERIES_DATA = "api/series/data",
 

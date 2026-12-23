@@ -134,6 +134,38 @@ export interface IAxiosAPI {
     options?: IAxiosExtraConfigOptions
   ) => IResponseData<ISeriDataExposed[]>;
 
+  verifyDeleteReauth: (
+    password: string,
+    options?: IAxiosExtraConfigOptions
+  ) => IResponseData<{ reauthToken: string; expiresAt: number }>;
+
+  countSeriData: (
+    seri: string,
+    range: { from?: number | null; to?: number | null },
+    options?: IAxiosExtraConfigOptions
+  ) => IResponseData<{
+    seri: string;
+    count: number;
+    from: number | null;
+    to: number | null;
+  }>;
+
+  deleteSeriData: (
+    seri: string,
+    payload: {
+      from?: number | null;
+      to?: number | null;
+      confirmText: string;
+    },
+    reauthToken: string,
+    options?: IAxiosExtraConfigOptions
+  ) => IResponseData<{
+    seri: string;
+    deletedCount: number;
+    from: number | null;
+    to: number | null;
+  }>;
+
   createBackup: (
     data: IBackupReportNew,
     options?: IAxiosExtraConfigOptions
@@ -498,6 +530,62 @@ export const fetcher: IAxiosAPI = {
       extraOptions: {
         ...options,
       },
+    });
+  },
+
+  verifyDeleteReauth: (
+    password: string,
+    options?: IAxiosExtraConfigOptions
+  ): IResponseData<{ reauthToken: string; expiresAt: number }> => {
+    return axiosInstance.post(
+      EApiEndpoint.DATA_DELETE_REAUTH,
+      { password },
+      { extraOptions: { ...options } }
+    );
+  },
+
+  countSeriData: (
+    seri: string,
+    range: { from?: number | null; to?: number | null },
+    options?: IAxiosExtraConfigOptions
+  ): IResponseData<{
+    seri: string;
+    count: number;
+    from: number | null;
+    to: number | null;
+  }> => {
+    const url = EApiEndpoint.SERIES_SERI_DATA_COUNT.replace(":seri", seri);
+    const params = new URLSearchParams();
+    if (range.from != null) params.set("from", String(range.from));
+    if (range.to != null) params.set("to", String(range.to));
+    const qs = params.toString();
+    return axiosInstance.get(qs ? `${url}?${qs}` : url, {
+      extraOptions: { ...options },
+    });
+  },
+
+  deleteSeriData: (
+    seri: string,
+    payload: {
+      from?: number | null;
+      to?: number | null;
+      confirmText: string;
+    },
+    reauthToken: string,
+    options?: IAxiosExtraConfigOptions
+  ): IResponseData<{
+    seri: string;
+    deletedCount: number;
+    from: number | null;
+    to: number | null;
+  }> => {
+    const url = EApiEndpoint.SERIES_SERI_DATA.replace(":seri", seri);
+    return axiosInstance.delete(url, {
+      data: payload,
+      headers: {
+        "x-reauth-token": reauthToken,
+      },
+      extraOptions: { ...options },
     });
   },
 
