@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import {
+  activityLogServiceInstance,
   IAccountRequestQuery,
   IUserSearchQuery,
   IUserUpdatable,
@@ -286,11 +287,33 @@ export class UserController extends Controller {
         path: "/api/refresh-token",
       });
 
+      activityLogServiceInstance.record({
+        action: "LOGIN_SUCCESS",
+        category: "AUTH",
+        severity: "INFO",
+        actorId: data.user._id.toString(),
+        actorUsername: data.user.username,
+        actorFullname: data.user.fullname ?? null,
+        target: data.user.username,
+        summary: `Đăng nhập thành công (${data.user.username})`,
+      });
+
       return Controller.sendJsonData(res, {
         user: UserController.toUserExposedSimple(data.user),
         accessToken: data.accessToken,
       });
     } catch (error) {
+      const attemptedUsername =
+        typeof req.body?.username === "string" ? req.body.username : "unknown";
+      activityLogServiceInstance.record({
+        action: "LOGIN_FAILED",
+        category: "AUTH",
+        severity: "WARNING",
+        actorId: null,
+        actorUsername: attemptedUsername,
+        target: attemptedUsername,
+        summary: `Đăng nhập thất bại (${attemptedUsername})`,
+      });
       return next(error);
     }
   }
@@ -419,6 +442,23 @@ export class UserController extends Controller {
         exposed
       );
 
+      const changedFields = Object.keys(data).filter(
+        (k) => data[k as keyof IUserUpdatable] !== undefined
+      );
+      activityLogServiceInstance.record({
+        action: "UPDATE_USER",
+        category: "ACCOUNT",
+        severity: changedFields.some((f) =>
+          ["role", "active", "allowAllSeries", "series"].includes(f)
+        )
+          ? "WARNING"
+          : "INFO",
+        actorId: authContext._id,
+        target: exposed.username,
+        summary: `Cập nhật tài khoản ${exposed.username}${changedFields.length > 0 ? ` (${changedFields.join(", ")})` : ""}`,
+        metadata: { changedFields },
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next(error);
@@ -460,6 +500,19 @@ export class UserController extends Controller {
         ESocketEventServer.AN_USER_CHANGED,
         exposed
       );
+
+      activityLogServiceInstance.record({
+        action: "CHANGE_PASSWORD",
+        category: "ACCOUNT",
+        severity: "WARNING",
+        actorId: authContext._id,
+        target: exposed.username,
+        summary:
+          authContext._id === userId
+            ? `Tự đổi mật khẩu tài khoản ${exposed.username}`
+            : `Đổi mật khẩu cho tài khoản ${exposed.username}`,
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next();
@@ -497,6 +550,16 @@ export class UserController extends Controller {
         ESocketEventServer.AN_USER_REMOVED,
         exposed
       );
+
+      activityLogServiceInstance.record({
+        action: "DELETE_USER",
+        category: "ACCOUNT",
+        severity: "DANGER",
+        actorId: req.authContext._id,
+        target: exposed.username,
+        summary: `Xóa tài khoản ${exposed.username}${exposed.fullname ? ` (${exposed.fullname})` : ""}`,
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next(error);
@@ -614,6 +677,17 @@ export class UserController extends Controller {
 
         // Send Email
         MailServiceHandler.instance.accountCreated(registered, data);
+
+        activityLogServiceInstance.record({
+          action: "CREATE_USER",
+          category: "ACCOUNT",
+          severity: "INFO",
+          actorId: authContext._id,
+          target: exposed.username,
+          summary: `Tạo tài khoản mới ${exposed.username} (${exposed.role === EUserRole.ADMIN ? "Admin" : "Người dùng"})`,
+          metadata: { role: exposed.role },
+        });
+
         return Controller.sendJsonData(res, exposed);
       } else {
         const registered = await userServiceInstance.guestRegister(data);
@@ -663,6 +737,17 @@ export class UserController extends Controller {
 
       // To Mailer
       MailServiceHandler.instance.accountApproved(request);
+
+      activityLogServiceInstance.record({
+        action: "APPROVE_ACCOUNT_REQUEST",
+        category: "ACCOUNT",
+        severity: "INFO",
+        actorId: authContext._id,
+        target: exposedRequest.username,
+        summary: `Phê duyệt yêu cầu đăng ký ${exposedRequest.username}${exposedRequest.fullname ? ` (${exposedRequest.fullname})` : ""}`,
+        metadata: { role: exposedRequest.role },
+      });
+
       return Controller.sendJsonData(res, exposedRequest);
     } catch (error) {
       return next(error);
@@ -687,6 +772,16 @@ export class UserController extends Controller {
         ESocketEventServer.AN_ACCOUNT_REQUEST_REMOVED,
         exposed
       );
+
+      activityLogServiceInstance.record({
+        action: "DELETE_ACCOUNT_REQUEST",
+        category: "ACCOUNT",
+        severity: "WARNING",
+        actorId: req.authContext._id,
+        target: exposed.username,
+        summary: `Xóa yêu cầu đăng ký tài khoản ${exposed.username}`,
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next(error);

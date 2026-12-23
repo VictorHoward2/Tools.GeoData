@@ -14,7 +14,7 @@ import {
   ResourceNotFoundError,
   toNotFoundError,
 } from "../data";
-import { BackupService } from "../services";
+import { activityLogServiceInstance, BackupService } from "../services";
 import { parse } from "date-fns";
 import fs from "fs";
 export interface IBackupExposedSimple
@@ -121,6 +121,17 @@ export class BackupController extends Controller {
         isRunNow,
         req.authContext
       );
+
+      activityLogServiceInstance.record({
+        action: "CREATE_BACKUP",
+        category: "BACKUP",
+        severity: "INFO",
+        actorId: req.authContext._id,
+        target: data.date,
+        summary: `Tạo lịch sao lưu ngày ${data.date}${isRunNow ? " (chạy ngay)" : ""}`,
+        metadata: { category: data.category, isRunNow, count: backups.length },
+      });
+
       return Controller.sendJsonData(
         res,
         backups.map((b) => BackupController.toBackupExposedSimple(b))
@@ -142,6 +153,16 @@ export class BackupController extends Controller {
     try {
       assertObjectId(backupId);
       BackupService.instance.runBackup(backupId, req.authContext);
+
+      activityLogServiceInstance.record({
+        action: "RUN_BACKUP",
+        category: "BACKUP",
+        severity: "INFO",
+        actorId: req.authContext._id,
+        target: backupId,
+        summary: `Chạy thủ công bản sao lưu ${backupId}`,
+      });
+
       return Controller.sendJsonData(res, { status: "waiting" });
     } catch (error) {
       return next(error);
@@ -163,6 +184,16 @@ export class BackupController extends Controller {
         backupId,
         req.authContext
       );
+
+      activityLogServiceInstance.record({
+        action: "CANCEL_BACKUP",
+        category: "BACKUP",
+        severity: "WARNING",
+        actorId: req.authContext._id,
+        target: canceled.date,
+        summary: `Hủy bản sao lưu ngày ${canceled.date}`,
+        metadata: { backupId },
+      });
 
       return Controller.sendJsonData(
         res,
@@ -190,6 +221,16 @@ export class BackupController extends Controller {
         req.authContext
       );
 
+      activityLogServiceInstance.record({
+        action: "PENDING_BACKUP",
+        category: "BACKUP",
+        severity: "INFO",
+        actorId: req.authContext._id,
+        target: pending.date,
+        summary: `Đưa bản sao lưu ngày ${pending.date} về trạng thái chờ`,
+        metadata: { backupId },
+      });
+
       return Controller.sendJsonData(
         res,
         BackupController.toBackupExposedSimple(pending)
@@ -211,10 +252,21 @@ export class BackupController extends Controller {
 
     try {
       assertObjectId(backupId);
+      const removeFile = req.query.removeFile === "true";
       const removed = await BackupService.instance.removeBackup(
         backupId,
-        req.query.removeFile === "true"
+        removeFile
       );
+
+      activityLogServiceInstance.record({
+        action: "DELETE_BACKUP",
+        category: "BACKUP",
+        severity: removeFile ? "DANGER" : "WARNING",
+        actorId: req.authContext._id,
+        target: removed.date,
+        summary: `Xóa bản sao lưu ngày ${removed.date}${removeFile ? " (kèm xóa file)" : ""}`,
+        metadata: { backupId, removeFile },
+      });
 
       return Controller.sendJsonData(
         res,
@@ -306,6 +358,16 @@ export class BackupController extends Controller {
         backupId!,
         uuid!
       );
+
+      activityLogServiceInstance.record({
+        action: "DOWNLOAD_BACKUP_FILE",
+        category: "BACKUP",
+        severity: "INFO",
+        actorId: req.authContext._id,
+        target: name,
+        summary: `Tải file sao lưu ${name}`,
+        metadata: { backupId },
+      });
 
       res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
       res.setHeader("Content-Type", "text/plain");

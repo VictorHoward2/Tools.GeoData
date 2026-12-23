@@ -12,6 +12,7 @@ import {
   toNotFoundError,
 } from "../data";
 import {
+  activityLogServiceInstance,
   IRestoreSeriOptions,
   restoreServiceInstance,
   SeriService,
@@ -124,6 +125,16 @@ export class SeriController extends Controller {
         exposed
       );
 
+      activityLogServiceInstance.record({
+        action: "CREATE_SERI",
+        category: "SERI",
+        severity: "INFO",
+        actorId: authContext._id,
+        target: exposed.value,
+        summary: `Tạo thiết bị mới ${exposed.value}`,
+        metadata: { unit: exposed.unit, phone: exposed.phone },
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next(error);
@@ -152,6 +163,18 @@ export class SeriController extends Controller {
         ESocketEventServer.A_SERI_REMOVED,
         exposed
       );
+
+      const removeData = req.query.removeData === "true";
+      activityLogServiceInstance.record({
+        action: "DELETE_SERI",
+        category: "SERI",
+        severity: "DANGER",
+        actorId: req.authContext._id,
+        target: exposed.value,
+        summary: `Xóa thiết bị ${exposed.value}${removeData ? " (kèm toàn bộ dữ liệu đo)" : ""}`,
+        metadata: { removeData },
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next(error);
@@ -236,6 +259,17 @@ export class SeriController extends Controller {
         ESocketEventServer.A_SERI_UPDATED,
         exposed
       );
+
+      activityLogServiceInstance.record({
+        action: "UPDATE_SERI",
+        category: "SERI",
+        severity: "INFO",
+        actorId: authContext._id,
+        target: exposed.value,
+        summary: `Cập nhật thông tin thiết bị ${exposed.value}`,
+        metadata: { unit: exposed.unit, phone: exposed.phone },
+      });
+
       return Controller.sendJsonData(res, exposed);
     } catch (error) {
       return next(error);
@@ -306,6 +340,21 @@ export class SeriController extends Controller {
         options
       );
       analyze.reject += reject;
+
+      activityLogServiceInstance.record({
+        action: "IMPORT_SERI",
+        category: "SERI",
+        severity: "WARNING",
+        actorId: req.authContext._id,
+        target: `${data.length} thiết bị`,
+        summary: `Import danh sách thiết bị (thêm ${analyze.insert}, cập nhật ${analyze.update}, bỏ qua ${analyze.reject})`,
+        metadata: {
+          insert: analyze.insert,
+          update: analyze.update,
+          reject: analyze.reject,
+          merge: options.merge,
+        },
+      });
 
       return Controller.sendJsonData(res, analyze);
     } catch (error) {

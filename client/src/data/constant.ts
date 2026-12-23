@@ -34,6 +34,8 @@ export enum EApiEndpoint {
   BACKUPS_BACKUP_PENDING = "api/backups/:backupId/pending",
   BACKUPS_BACKUP_DETAILS = "/api/backups/:backupId/details",
   BACKUPS_BACKUP_FILES_UUID = "api/backups/:backupId/files/:uuid",
+
+  ACTIVITY_LOGS = "/api/activity-logs",
 }
 
 export enum EUserRole {

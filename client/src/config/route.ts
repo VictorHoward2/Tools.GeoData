@@ -9,6 +9,7 @@ export enum ERoutePath {
   MANAGE_ACCOUNT_REQUEST = "/manage-account",
   MANAGE_BACKUP = "/manage-backup",
   MANAGE_DATA = "/manage-data",
+  MANAGE_LOGS = "/manage-logs",
   USER_VIEWER = "/users/view",
   USER_VIEWER_NAVIGATE = "/users/view/:userId",
   NAVIGATE_PAGE = "/navigate",
@@ -91,6 +92,13 @@ export const routes: readonly RouteConfig[] = [
     meta: {
       allowAnonymous: false,
       title: "common.title.manage-data",
+    },
+  },
+  {
+    path: ERoutePath.MANAGE_LOGS,
+    meta: {
+      allowAnonymous: false,
+      title: "common.title.manage-logs",
     },
   },
   {

@@ -6,6 +6,7 @@ import {
   requireAuthOrNot,
 } from "../middlewares";
 import {
+  activityLogControllerInstance,
   backupControllerInstance,
   seriControllerInstance,
   seriDataControllerInstance,
@@ -253,6 +254,14 @@ export const initRouters = (app: Express) => {
     limit(),
     requireAuth(EUserRole.ADMIN),
     backupControllerInstance.downloadDataFile
+  );
+
+  // Get activity logs (read-only audit trail for admins)
+  userRouter.get(
+    ROUTES.ACTIVITY_LOGS,
+    limit(),
+    requireAuth(EUserRole.ADMIN),
+    activityLogControllerInstance.getActivityLogs
   );
 
   userRouter.use(errorHandler);

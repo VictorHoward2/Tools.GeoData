@@ -30,3 +30,9 @@ export {
   restoreServiceInstance,
 } from "./restore";
 export { SeriDataLatestService } from "./seri-data-latest";
+export {
+  ActivityLogService,
+  activityLogServiceInstance,
+  IActivityLogQuery,
+  IRecordActivityLogInput,
+} from "./activity-log";

@@ -28,6 +28,7 @@ const AccountViewerNavigate = lazy(
 );
 const ManageBackup = lazy(() => import("./manage/manage-backup/ManageBackup"));
 const ManageData = lazy(() => import("./manage/manage-data/ManageData"));
+const ManageLogs = lazy(() => import("./manage/manage-logs/ManageLogs"));
 const ManageAccountRequest = lazy(
   () => import("./manage/manage-acc/ManageAccountRequest")
 );
@@ -147,6 +148,16 @@ function App() {
                     <RequireAuth role={EUserRole.ADMIN}>
                       <LazyMainLoader>
                         <ManageData />
+                      </LazyMainLoader>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path={ERoutePath.MANAGE_LOGS}
+                  element={
+                    <RequireAuth role={EUserRole.ADMIN}>
+                      <LazyMainLoader>
+                        <ManageLogs />
                       </LazyMainLoader>
                     </RequireAuth>
                   }

@@ -39,3 +39,12 @@ export {
   Seri,
   ISeriDocument,
 } from "./seri";
+export {
+  ActivityLog,
+  IActivityLogDocument,
+  IActivityLogMethods,
+  IActivityLogModel,
+  IActivityLogSchema,
+  TActivityLogCategory,
+  TActivityLogSeverity,
+} from "./activity-log";

@@ -21,6 +21,7 @@ export const DB_COLLECTIONS = {
   accountRequest: "account-requests",
   backupReport: "backup-reports",
   seriDataLatest: "series-data-latest",
+  activityLog: "activity-logs",
 } as const;
 
 export enum EUserRole {

@@ -223,6 +223,39 @@ export interface IAxiosAPI {
     importOptions: IRestoreSeriDataOptions,
     options?: IAxiosExtraConfigOptions
   ) => IResponseData<IRestoreAnalyze>;
+
+  getActivityLogs: (
+    query: {
+      category?: string;
+      severity?: string;
+      search?: string;
+      from?: number | null;
+      to?: number | null;
+      skip?: number;
+      limit?: number;
+    },
+    options?: IAxiosExtraConfigOptions
+  ) => IResponseData<{
+    items: {
+      _id: string;
+      action: string;
+      category: "DATA" | "SERI" | "ACCOUNT" | "BACKUP" | "AUTH";
+      severity: "INFO" | "WARNING" | "DANGER";
+      actorId: string | null;
+      actorUsername: string;
+      actorFullname: string | null;
+      target: string | null;
+      summary: string;
+      metadata: Record<string, unknown> | null;
+      createdAt: number;
+    }[];
+    totalFiltered: number;
+    counts: {
+      total: number;
+      today: number;
+      danger: number;
+    };
+  }>;
 }
 
 export const toQueryParams = (
@@ -753,6 +786,33 @@ export const fetcher: IAxiosAPI = {
           ...options,
         },
       }
+    );
+  },
+
+  getActivityLogs: (
+    query: {
+      category?: string;
+      severity?: string;
+      search?: string;
+      from?: number | null;
+      to?: number | null;
+      skip?: number;
+      limit?: number;
+    },
+    options?: IAxiosExtraConfigOptions
+  ) => {
+    const params = new URLSearchParams();
+    if (query.category) params.set("category", query.category);
+    if (query.severity) params.set("severity", query.severity);
+    if (query.search) params.set("search", query.search);
+    if (query.from != null) params.set("from", String(query.from));
+    if (query.to != null) params.set("to", String(query.to));
+    if (query.skip != null) params.set("skip", String(query.skip));
+    if (query.limit != null) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return axiosInstance.get(
+      qs ? `${EApiEndpoint.ACTIVITY_LOGS}?${qs}` : EApiEndpoint.ACTIVITY_LOGS,
+      { extraOptions: { ...options } }
     );
   },
 } as const;

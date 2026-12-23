@@ -26,6 +26,7 @@ import {
   BackupOutlined,
   DeleteSweepOutlined,
   DeviceThermostatOutlined,
+  HistoryOutlined,
   SettingsBackupRestoreOutlined,
   InfoOutlined,
 } from "@mui/icons-material";
@@ -97,6 +98,11 @@ const menuItems: MenuItem[] = [
         title: "common.title.manage-data",
         path: ERoutePath.MANAGE_DATA,
         icon: <DeleteSweepOutlined sx={{ color: "error.main" }} />,
+      },
+      {
+        title: "common.title.manage-logs",
+        path: ERoutePath.MANAGE_LOGS,
+        icon: <HistoryOutlined sx={{ color: "text.warning" }} />,
       },
       {
         title: "common.title.manage-import",

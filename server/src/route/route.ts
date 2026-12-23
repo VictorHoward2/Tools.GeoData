@@ -28,4 +28,6 @@ export const ROUTES = {
   BACKUPS_BACKUP_PENDING: "/backups/:backupId/pending",
   BACKUPS_BACKUP_DETAILS: "/backups/:backupId/details",
   BACKUPS_BACKUP_FILES_UUID: "/backups/:backupId/files/:uuid",
+
+  ACTIVITY_LOGS: "/activity-logs",
 } as const;

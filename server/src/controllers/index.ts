@@ -24,3 +24,7 @@ export {
   IBackupExposedSimple,
   backupControllerInstance,
 } from "./backup";
+export {
+  ActivityLogController,
+  activityLogControllerInstance,
+} from "./activity-log";

@@ -21,6 +21,7 @@ import {
 import { User } from "../db/model";
 import { compareHash, generateToken, verifyToken } from "../utils";
 import {
+  activityLogServiceInstance,
   IRestoreSeriDataOptions,
   ISeriDataQuery,
   ISeriDocOrFlat,
@@ -306,6 +307,24 @@ export class SeriDataController extends Controller {
       );
       analyze.reject += reject;
 
+      activityLogServiceInstance.record({
+        action: "IMPORT_SERI_DATA",
+        category: "DATA",
+        severity: options.delete ? "DANGER" : "WARNING",
+        actorId: req.authContext._id,
+        target: `${data.length} bản ghi`,
+        summary: `Import dữ liệu đo (thêm ${analyze.insert}, cập nhật ${analyze.update}, xóa ${analyze.delete}, bỏ qua ${analyze.reject})`,
+        metadata: {
+          insert: analyze.insert,
+          update: analyze.update,
+          delete: analyze.delete,
+          reject: analyze.reject,
+          optionDelete: options.delete,
+          optionMerge: options.merge,
+          optionInitSeri: options.initSeri,
+        },
+      });
+
       return Controller.sendJsonData(res, analyze);
     } catch (error) {
       return next(error);
@@ -340,6 +359,16 @@ export class SeriDataController extends Controller {
 
       const isMatch = compareHash(password, user.password);
       if (!isMatch) {
+        activityLogServiceInstance.record({
+          action: "DATA_DELETE_REAUTH_FAILED",
+          category: "DATA",
+          severity: "WARNING",
+          actorId: user._id.toString(),
+          actorUsername: user.username,
+          actorFullname: user.fullname ?? null,
+          target: "manage-data",
+          summary: `Nhập sai mật khẩu khi mở khóa trang xóa dữ liệu`,
+        });
         return next(
           new AuthorizationError({
             errCode: EInternalErrorCode.LOGIN_PASSWORD_INCORRECT,
@@ -347,6 +376,17 @@ export class SeriDataController extends Controller {
           })
         );
       }
+
+      activityLogServiceInstance.record({
+        action: "DATA_DELETE_REAUTH_SUCCESS",
+        category: "DATA",
+        severity: "INFO",
+        actorId: user._id.toString(),
+        actorUsername: user.username,
+        actorFullname: user.fullname ?? null,
+        target: "manage-data",
+        summary: `Xác thực thành công để mở khóa trang xóa dữ liệu (10 phút)`,
+      });
 
       const expiresInMs = 10 * 60 * 1000;
       const reauthToken = generateToken(
@@ -515,6 +555,20 @@ export class SeriDataController extends Controller {
           at: new Date().toISOString(),
         })
       );
+
+      activityLogServiceInstance.record({
+        action: "DELETE_SERI_DATA",
+        category: "DATA",
+        severity: "DANGER",
+        actorId: req.authContext._id,
+        target: seri.value,
+        summary: `Xóa vĩnh viễn ${deletedCount} bản ghi dữ liệu đo của thiết bị ${seri.value}`,
+        metadata: {
+          deletedCount,
+          from: from?.toISOString() ?? null,
+          to: to?.toISOString() ?? null,
+        },
+      });
 
       return Controller.sendJsonData(res, {
         seri: seri.value,
