@@ -19,6 +19,7 @@ import { limit, requireSocketAuth } from "./src/middlewares";
 import https from "https";
 import http from "http";
 import tls from "tls";
+import { isMusicStudyHost, musicStudyCertificate, musicStudyHttp, routeMusicStudy } from "./src/musicStudyProxy";
 import { runDbInit } from "./src/db/migration";
 import ejs from "ejs";
 import { readFileSync } from "fs";
@@ -240,6 +241,10 @@ if (cluster.isPrimary) {
   const httpsServer = https.createServer(
     {
       SNICallback: (domain, cb) => {
+        if (isMusicStudyHost(domain)) {
+          cb(null, musicStudyCertificate());
+          return;
+        }
         if (domain === "lenep.svg-2m.com" && lenepCertContext) {
           cb(null, lenepCertContext);
         } else if (domain === "td.svg-2m.com" && tdCertContext) {
@@ -326,6 +331,7 @@ if (cluster.isPrimary) {
   io.adapter(createAdapter());
 
   SocketService.getInstance(io).initHandler();
+  routeMusicStudy(httpsServer);
 
   httpsServer.listen(ENV.API_PORT, () => {
     logger.info(`API server running at port ${ENV.API_PORT}`);
@@ -344,6 +350,7 @@ if (cluster.isPrimary) {
    * API new series data endpoint
    */
   const dataApp = express();
+  dataApp.use(musicStudyHttp);
   dataApp.use((req, res, next) => {
     if (
       isLenepHost(req.headers.host) &&
