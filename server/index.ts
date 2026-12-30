@@ -242,7 +242,7 @@ if (cluster.isPrimary) {
     {
       SNICallback: (domain, cb) => {
         if (isMusicStudyHost(domain)) {
-          cb(null, musicStudyCertificate());
+          cb(null, musicStudyCertificate(domain));
           return;
         }
         if (domain === "lenep.svg-2m.com" && lenepCertContext) {

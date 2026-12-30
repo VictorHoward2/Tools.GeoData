@@ -1,63 +1,77 @@
-import { readFileSync, statSync } from "fs";
+import { readFile, readFileSync, statSync } from "fs";
 import { IncomingMessage, request, RequestListener, ServerResponse } from "http";
 import { Server } from "https";
 import { join } from "path";
 import { createSecureContext, SecureContext } from "tls";
 import { RequestHandler } from "express";
 
-const hostname = "msl.svg-2m.com";
+const hosts = new Set(["hanca.thichtuhoc.com", "msl.svg-2m.com"]);
 const root = join(process.env.ProgramData || "C:\\ProgramData", "MusicStudyLanguage");
-const keyPath = join(root, "certs", `${hostname}-key.pem`);
-const chainPath = join(root, "certs", `${hostname}-chain.pem`);
 const challengePrefix = "/.well-known/acme-challenge/";
 const challengeRoot = join(root, "acme", ".well-known", "acme-challenge");
 
-export function isMusicStudyHost(host?: string) {
-  return host?.split(":")[0].toLowerCase() === hostname;
+function musicStudyHostname(host?: string) {
+  const hostname = host?.split(":")[0].toLowerCase();
+  return hostname && hosts.has(hostname) ? hostname : undefined;
 }
 
-let context: SecureContext | undefined;
-let signature = "";
-let nextCheck = 0;
+export function isMusicStudyHost(host?: string) {
+  return Boolean(musicStudyHostname(host));
+}
 
-export function musicStudyCertificate() {
-  if (Date.now() < nextCheck) return context;
-  nextCheck = Date.now() + 10_000;
+const certificates = new Map<string, { context?: SecureContext; signature: string; nextCheck: number }>();
+
+export function musicStudyCertificate(host: string) {
+  const hostname = musicStudyHostname(host);
+  if (!hostname) return;
+  const entry = certificates.get(hostname) ?? { signature: "", nextCheck: 0 };
+  if (Date.now() < entry.nextCheck) return entry.context;
+  entry.nextCheck = Date.now() + 10_000;
+  certificates.set(hostname, entry);
+  const keyPath = join(root, "certs", `${hostname}-key.pem`);
+  const chainPath = join(root, "certs", `${hostname}-chain.pem`);
   try {
     const version = `${statSync(keyPath).mtimeMs}:${statSync(chainPath).mtimeMs}`;
-    if (version !== signature) {
-      context = createSecureContext({
+    if (version !== entry.signature) {
+      entry.context = createSecureContext({
         key: readFileSync(keyPath),
         cert: readFileSync(chainPath),
       });
-      signature = version;
+      entry.signature = version;
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
       console.error("Failed to load MusicStudyLanguage certificate:", error);
     }
   }
-  return context;
+  return entry.context;
+}
+
+function serveChallenge(req: IncomingMessage, res: ServerResponse) {
+  const path = (req.url || "").split("?")[0] || "";
+  const token = path.slice(challengePrefix.length);
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(token) || (req.method !== "GET" && req.method !== "HEAD")) {
+    res.writeHead(404).end();
+    return;
+  }
+  readFile(join(challengeRoot, token), (error, content) => {
+    if (error) return res.writeHead(404, { "Cache-Control": "no-store" }).end();
+    res.writeHead(200, {
+      "Cache-Control": "no-store",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Length": content.length,
+    }).end(req.method === "HEAD" ? undefined : content);
+  });
 }
 
 export const musicStudyHttp: RequestHandler = (req, res, next) => {
-  if (!isMusicStudyHost(req.headers.host)) return next();
-  if (!req.path.startsWith(challengePrefix)) {
-    res.redirect(308, `https://${hostname}${req.url}`);
-    return;
-  }
-  const token = req.path.slice(challengePrefix.length);
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(token) || !["GET", "HEAD"].includes(req.method)) {
-    res.sendStatus(404);
-    return;
-  }
-  res.setHeader("Cache-Control", "no-store");
-  res.sendFile(token, { root: challengeRoot, dotfiles: "allow", cacheControl: false }, error => {
-    if (error && !res.headersSent) res.sendStatus(404);
-  });
+  const hostname = musicStudyHostname(req.headers.host);
+  if (!hostname) return next();
+  if (req.path.startsWith(challengePrefix)) return serveChallenge(req, res);
+  res.redirect(308, `https://${hostname}${req.url}`);
 };
 
-function proxyMusicStudy(req: IncomingMessage, res: ServerResponse) {
+function proxyMusicStudy(req: IncomingMessage, res: ServerResponse, hostname: string) {
   const headers = { ...req.headers };
   delete headers.connection;
   delete headers.upgrade;
@@ -105,7 +119,11 @@ export function routeMusicStudy(server: Server) {
   server.removeAllListeners("request");
   server.removeAllListeners("upgrade");
   server.on("request", (req, res) => {
-    if (isMusicStudyHost(req.headers.host)) return proxyMusicStudy(req, res);
+    const hostname = musicStudyHostname(req.headers.host);
+    if (hostname) {
+      if (req.url?.startsWith(challengePrefix)) return serveChallenge(req, res);
+      return proxyMusicStudy(req, res, hostname);
+    }
     for (const listener of serve) listener.call(server, req, res);
   });
   server.on("upgrade", (req, socket, head) => {
