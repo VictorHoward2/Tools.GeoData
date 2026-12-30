@@ -5,7 +5,9 @@ import { join } from "path";
 import { createSecureContext, SecureContext } from "tls";
 import { RequestHandler } from "express";
 
-const hosts = new Set(["hanca.thichtuhoc.com", "msl.svg-2m.com"]);
+const activeHost = "hanca.thichtuhoc.com";
+const retiredHost = "msl.svg-2m.com";
+const hosts = new Set([activeHost, retiredHost]);
 const root = join(process.env.ProgramData || "C:\\ProgramData", "MusicStudyLanguage");
 const challengePrefix = "/.well-known/acme-challenge/";
 const challengeRoot = join(root, "acme", ".well-known", "acme-challenge");
@@ -64,9 +66,17 @@ function serveChallenge(req: IncomingMessage, res: ServerResponse) {
   });
 }
 
+function serveRetiredHost(res: ServerResponse) {
+  res.writeHead(410, {
+    "Cache-Control": "no-store",
+    "Content-Type": "text/plain; charset=utf-8",
+  }).end(`Hán Ca đã chuyển sang https://${activeHost}/`);
+}
+
 export const musicStudyHttp: RequestHandler = (req, res, next) => {
   const hostname = musicStudyHostname(req.headers.host);
   if (!hostname) return next();
+  if (hostname === retiredHost) return serveRetiredHost(res);
   if (req.path.startsWith(challengePrefix)) return serveChallenge(req, res);
   res.redirect(308, `https://${hostname}${req.url}`);
 };
@@ -121,6 +131,7 @@ export function routeMusicStudy(server: Server) {
   server.on("request", (req, res) => {
     const hostname = musicStudyHostname(req.headers.host);
     if (hostname) {
+      if (hostname === retiredHost) return serveRetiredHost(res);
       if (req.url?.startsWith(challengePrefix)) return serveChallenge(req, res);
       return proxyMusicStudy(req, res, hostname);
     }
