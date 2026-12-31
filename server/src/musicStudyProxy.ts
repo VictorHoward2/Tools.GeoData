@@ -7,10 +7,13 @@ import { RequestHandler } from "express";
 
 const activeHost = "hanca.thichtuhoc.com";
 const retiredHost = "msl.svg-2m.com";
-const hosts = new Set([activeHost, retiredHost]);
-const root = join(process.env.ProgramData || "C:\\ProgramData", "MusicStudyLanguage");
+const thienBanHost = "thienban.thichtuhoc.com";
+const hosts = new Set([activeHost, retiredHost, thienBanHost]);
+const programData = process.env.ProgramData || "C:\\ProgramData";
+function hostRoot(hostname: string) {
+  return join(programData, hostname === thienBanHost ? "ThienBan" : "MusicStudyLanguage");
+}
 const challengePrefix = "/.well-known/acme-challenge/";
-const challengeRoot = join(root, "acme", ".well-known", "acme-challenge");
 
 function musicStudyHostname(host?: string) {
   const hostname = host?.split(":")[0].toLowerCase();
@@ -30,8 +33,8 @@ export function musicStudyCertificate(host: string) {
   if (Date.now() < entry.nextCheck) return entry.context;
   entry.nextCheck = Date.now() + 10_000;
   certificates.set(hostname, entry);
-  const keyPath = join(root, "certs", `${hostname}-key.pem`);
-  const chainPath = join(root, "certs", `${hostname}-chain.pem`);
+  const keyPath = join(hostRoot(hostname), "certs", `${hostname}-key.pem`);
+  const chainPath = join(hostRoot(hostname), "certs", `${hostname}-chain.pem`);
   try {
     const version = `${statSync(keyPath).mtimeMs}:${statSync(chainPath).mtimeMs}`;
     if (version !== entry.signature) {
@@ -49,7 +52,8 @@ export function musicStudyCertificate(host: string) {
   return entry.context;
 }
 
-function serveChallenge(req: IncomingMessage, res: ServerResponse) {
+function serveChallenge(req: IncomingMessage, res: ServerResponse, hostname: string) {
+  const challengeRoot = join(hostRoot(hostname), "acme", ".well-known", "acme-challenge");
   const path = (req.url || "").split("?")[0] || "";
   const token = path.slice(challengePrefix.length);
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(token) || (req.method !== "GET" && req.method !== "HEAD")) {
@@ -77,11 +81,11 @@ export const musicStudyHttp: RequestHandler = (req, res, next) => {
   const hostname = musicStudyHostname(req.headers.host);
   if (!hostname) return next();
   if (hostname === retiredHost) return serveRetiredHost(res);
-  if (req.path.startsWith(challengePrefix)) return serveChallenge(req, res);
+  if (req.path.startsWith(challengePrefix)) return serveChallenge(req, res, hostname);
   res.redirect(308, `https://${hostname}${req.url}`);
 };
 
-function proxyMusicStudy(req: IncomingMessage, res: ServerResponse, hostname: string) {
+function proxyHost(req: IncomingMessage, res: ServerResponse, hostname: string) {
   const headers = { ...req.headers };
   delete headers.connection;
   delete headers.upgrade;
@@ -92,11 +96,11 @@ function proxyMusicStudy(req: IncomingMessage, res: ServerResponse, hostname: st
 
   const upstream = request({
     host: "127.0.0.1",
-    port: 4176,
+    port: hostname === thienBanHost ? 8790 : 4176,
     method: req.method,
     path: req.url,
     headers,
-    timeout: 190_000,
+    timeout: hostname === thienBanHost ? 15_000 : 190_000,
   }, response => {
     const responseHeaders = { ...response.headers };
     delete responseHeaders.connection;
@@ -114,7 +118,9 @@ function proxyMusicStudy(req: IncomingMessage, res: ServerResponse, hostname: st
   upstream.on("error", () => {
     if (res.headersSent) return res.destroy();
     res.writeHead(502, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Hán Ca is temporarily unavailable.");
+    res.end(hostname === thienBanHost
+      ? "Thiên Bàn is temporarily unavailable."
+      : "Hán Ca is temporarily unavailable.");
   });
   res.on("close", () => {
     if (!res.writableFinished) upstream.destroy();
@@ -132,8 +138,8 @@ export function routeMusicStudy(server: Server) {
     const hostname = musicStudyHostname(req.headers.host);
     if (hostname) {
       if (hostname === retiredHost) return serveRetiredHost(res);
-      if (req.url?.startsWith(challengePrefix)) return serveChallenge(req, res);
-      return proxyMusicStudy(req, res, hostname);
+      if (req.url?.startsWith(challengePrefix)) return serveChallenge(req, res, hostname);
+      return proxyHost(req, res, hostname);
     }
     for (const listener of serve) listener.call(server, req, res);
   });
